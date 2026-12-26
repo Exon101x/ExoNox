@@ -1,5 +1,5 @@
 {
-  "name": "pulsewatch",
+  "name": "exonox",
   "private": true,
   "version": "1.0.0",
   "description": "Calm API uptime monitoring, p50/p95/p99 latency percentiles, heartbeat cron check-ins, incident escalation, and public status pages.",
@@ -22,7 +22,7 @@
     "express",
     "tailwindcss"
   ],
-  "author": "PulseWatch",
+  "author": "ExoNox",
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0"
@@ -37,7 +37,7 @@
     "clean": "rm -rf dist dist-server",
     "lint": "tsc --noEmit",
     "lint:rules": "eslint firestore.rules",
-    "test": "tsx tests/badge.test.ts && tsx tests/metrics.test.ts && tsx tests/features.test.ts"
+    "test": "tsx tests/badge.test.ts && tsx tests/metrics.test.ts && tsx tests/features.test.ts && tsx tests/security.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

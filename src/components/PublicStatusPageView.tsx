@@ -172,7 +172,7 @@ export function PublicStatusPageView({
                 <span className="w-6 h-6 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
                   <Activity className="w-3.5 h-3.5 text-[#2563EB]" />
                 </span>
-                PulseWatch
+                ExoNox
               </button>
               <button
                 type="button"
@@ -632,7 +632,7 @@ export function PublicStatusPageView({
 
             {embedded && (
               <footer className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#E2E8F0] text-xs text-slate-500">
-                <span>{page.footerText || 'Powered by PulseWatch'}</span>
+                <span>{page.footerText || 'Powered by ExoNox'}</span>
                 <span className="font-mono tabular-nums">
                   Updated {new Date(lastRefreshed).toLocaleTimeString()}
                 </span>
@@ -653,7 +653,7 @@ export function PublicStatusPageView({
                 className="inline-flex items-center gap-2 font-medium text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap w-fit"
               >
                 <Activity className="w-3.5 h-3.5 text-[#2563EB]" />
-                Powered by PulseWatch
+                Powered by ExoNox
               </button>
               <nav aria-label="Status page footer" className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-slate-500">
                 {onNavigatePublic && (
@@ -691,7 +691,7 @@ export function PublicStatusPageView({
             </div>
             <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-slate-500">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <span>{page?.footerText || '© 2026 PulseWatch'}</span>
+                <span>{page?.footerText || '© 2026 ExoNox'}</span>
                 <span aria-hidden="true">·</span>
                 <a
                   href={`mailto:${PUBLIC_CONTACT_EMAIL}`}

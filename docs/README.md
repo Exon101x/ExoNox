@@ -1,6 +1,6 @@
-# PulseWatch Documentation
+# ExoNox Documentation
 
-Welcome to the PulseWatch technical documentation. All guides live under `docs/` and stay synced with the source code.
+Welcome to the ExoNox technical documentation. All guides live under `docs/` and stay synced with the source code.
 
 ## Guides
 

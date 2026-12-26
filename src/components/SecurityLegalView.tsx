@@ -30,18 +30,18 @@ export function SecurityLegalView({
   ];
 
   return (
-    <div className="max-w-4xl w-full mx-auto px-6 py-14 sm:py-16 space-y-10">
-      <div className="space-y-3">
+    <div className="max-w-4xl w-full min-w-0 mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10 overflow-x-clip">
+      <div className="space-y-3 min-w-0 break-words">
         <p className="text-xs font-medium text-[#60A5FA]">Trust &amp; Governance</p>
         <h1 className="font-display fluid-page-title font-bold text-white">
           Security, Privacy &amp; Terms
         </h1>
         <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl leading-relaxed">
-          Plain-language documentation covering how PulseWatch isolates each user workspace, protects outbound requests, and handles public status pages.
+          Plain-language documentation covering how ExoNox isolates each user workspace, protects outbound requests, and handles public status pages.
         </p>
       </div>
 
-      <div className="inline-flex items-center gap-1 p-1 bg-[#0E1219] border border-white/[0.1] rounded-lg">
+      <div className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 bg-[#0E1219] border border-white/[0.1] rounded-lg max-w-full">
         {tabs.map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -64,7 +64,7 @@ export function SecurityLegalView({
       </div>
 
       {tab === 'security' && (
-        <article className="ops-panel rounded-2xl p-6 sm:p-8 space-y-6 text-sm text-[#CBD5E1] leading-relaxed">
+        <article className="ops-panel rounded-2xl p-5 sm:p-8 space-y-6 text-sm text-[#CBD5E1] leading-relaxed min-w-0 break-words">
           <div className="space-y-2">
             <h2 className="font-display text-xl font-semibold text-white">Workspace isolation</h2>
             <p className="text-[#94A3B8]">
@@ -93,11 +93,11 @@ export function SecurityLegalView({
       )}
 
       {tab === 'privacy' && (
-        <article className="ops-panel rounded-2xl p-6 sm:p-8 space-y-6 text-sm text-[#CBD5E1] leading-relaxed">
+        <article className="ops-panel rounded-2xl p-5 sm:p-8 space-y-6 text-sm text-[#CBD5E1] leading-relaxed min-w-0 break-words">
           <div className="space-y-2">
             <h2 className="font-display text-xl font-semibold text-white">Data we store</h2>
             <p className="text-[#94A3B8]">
-              PulseWatch stores your account email, display name, chosen status page title and slug, optional Expo push token, configured monitor definitions, rolling uptime/latency summaries, incident records, maintenance schedules, and alert channel destinations.
+              ExoNox stores your account email, display name, chosen status page title and slug, optional Expo push token, configured monitor definitions, rolling uptime/latency summaries, incident records, maintenance schedules, and alert channel destinations.
             </p>
           </div>
           <div className="border-t border-white/[0.08] pt-5 space-y-2">
@@ -109,7 +109,7 @@ export function SecurityLegalView({
           <div className="border-t border-white/[0.08] pt-5 space-y-2">
             <h2 className="font-display text-xl font-semibold text-white">No selling or advertising</h2>
             <p className="text-[#94A3B8]">
-              PulseWatch does not sell account data, display third-party ads, or share private monitor configurations with other users. Deleting a monitor removes its record and corresponding public status page summary.
+              ExoNox does not sell account data, display third-party ads, or share private monitor configurations with other users. Deleting a monitor removes its record and corresponding public status page summary.
             </p>
           </div>
           <p className="text-xs text-[#64748B] border-t border-white/[0.08] pt-4">
@@ -119,11 +119,11 @@ export function SecurityLegalView({
       )}
 
       {tab === 'terms' && (
-        <article className="ops-panel rounded-2xl p-6 sm:p-8 space-y-6 text-sm text-[#CBD5E1] leading-relaxed">
+        <article className="ops-panel rounded-2xl p-5 sm:p-8 space-y-6 text-sm text-[#CBD5E1] leading-relaxed min-w-0 break-words">
           <div className="space-y-2">
             <h2 className="font-display text-xl font-semibold text-white">Acceptable use</h2>
             <p className="text-[#94A3B8]">
-              Only monitor endpoints and send webhooks to destinations you own or have explicit permission to check. Do not use PulseWatch for denial-of-service traffic, port scanning, credential stuffing, or unauthorized probing.
+              Only monitor endpoints and send webhooks to destinations you own or have explicit permission to check. Do not use ExoNox for denial-of-service traffic, port scanning, credential stuffing, or unauthorized probing.
             </p>
           </div>
           <div className="border-t border-white/[0.08] pt-5 space-y-2">
@@ -135,7 +135,7 @@ export function SecurityLegalView({
           <div className="border-t border-white/[0.08] pt-5 space-y-2">
             <h2 className="font-display text-xl font-semibold text-white">Service availability</h2>
             <p className="text-[#94A3B8]">
-              PulseWatch is provided as-is for developer uptime monitoring and status communication. Always keep independent backup alerting for safety-critical or regulated production infrastructure.
+              ExoNox is provided as-is for developer uptime monitoring and status communication. Always keep independent backup alerting for safety-critical or regulated production infrastructure.
             </p>
           </div>
           <p className="text-xs text-[#64748B] border-t border-white/[0.08] pt-4">

@@ -76,6 +76,11 @@
     word-break: break-word;
   }
 
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
   /* Refined obsidian scrollbar */
   ::-webkit-scrollbar {
     width: 7px;

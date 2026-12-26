@@ -1,13 +1,13 @@
 # Status Badges & Brand Kit
 
-PulseWatch includes both a customizable live SVG status badge endpoint (`/api/badge`) and a full brand asset kit under `public/brand/` (browseable at `/brand`).
+ExoNox includes both a customizable live SVG status badge endpoint (`/api/badge`) and a full brand asset kit under `public/brand/` (browseable at `/brand`).
 
 ## Live Status Badges
 
 Embed live uptime badges inside READMEs, docs, or marketing pages using `/api/badge`:
 
 ```markdown
-![API Status](https://your-pulsewatch-host/api/badge?slug=demo&metric=uptime30d&style=flat&theme=dark&dot=1)
+![API Status](https://your-exonox-host/api/badge?slug=demo&metric=uptime30d&style=flat&theme=dark&dot=1)
 ```
 
 For the complete query parameter table (`slug`, `monitor`, `metric`, `style`, `theme`, `color`, `dot`, `label`), see [API Reference](./api-reference.md#get-apibadge). You can also generate snippets interactively inside **Status Studio**.
@@ -50,7 +50,7 @@ Visit **`/brand`** in the running app to preview, download, and copy snippets fo
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./public/brand/pulsewatch-lockup-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./public/brand/pulsewatch-lockup-light.svg" />
-    <img alt="PulseWatch" src="./public/brand/pulsewatch-lockup-dark.svg" width="280" />
+    <img alt="ExoNox" src="./public/brand/pulsewatch-lockup-dark.svg" width="280" />
   </picture>
 </p>
 ```

@@ -115,7 +115,7 @@ export async function requestDesktopNotifyPermission(): Promise<NotificationPerm
 export function sendDesktopNotification(title: string, body: string): void {
   if (!isDesktopNotifySupported() || Notification.permission !== 'granted') return;
   try {
-    new Notification(title, { body, tag: `pulsewatch-${Date.now()}` });
+    new Notification(title, { body, tag: `exonox-${Date.now()}` });
   } catch {
     // Ignore browsers blocking Notification constructor in sandboxed iframes
   }

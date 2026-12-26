@@ -17,7 +17,7 @@ Generates a live, XML-escaped SVG status/uptime badge (`Content-Type: image/svg+
 | `slug` | `""` | Public status page slug for live lookup (caches 30s) |
 | `monitor` | `""` | Optional public monitor ID within the status page |
 | `status` | `operational` | Fallback/override status (`operational`, `degraded`, `outage`, `maintenance`, `paused`, `unknown`) |
-| `label` | `PulseWatch` | Custom left-side label (sanitized, max 40 chars) |
+| `label` | `ExoNox` | Custom left-side label (sanitized, max 40 chars) |
 | `metric` | `status` | Display mode (`status`, `uptime24h`, `uptime7d`, `uptime30d`, `both`) |
 | `uptime` | — | Explicit uptime percentage (`0`–`100`) when not using live lookup |
 | `style` | `flat` | Badge style (`flat`, `flat-square`, `pill`, `classic`) |
@@ -41,7 +41,7 @@ Records a successful check-in for a `HEARTBEAT`-type monitor. Accepts `GET`, `PO
 
 Example cron usage:
 ```bash
-curl -fsS https://your-pulsewatch-host/api/heartbeat/<TOKEN>
+curl -fsS https://your-exonox-host/api/heartbeat/<TOKEN>
 ```
 
 ---
@@ -64,7 +64,7 @@ Returns overall workspace status and aggregate monitor/incident counts.
 
 ```json
 {
-  "title": "PulseWatch Workspace",
+  "title": "ExoNox Workspace",
   "slug": "acme-api",
   "overallStatus": "OPERATIONAL",
   "summary": {
@@ -101,7 +101,7 @@ curl -H "Authorization: Bearer pw_live_YOUR_KEY" \
 
 ## Authenticated Console Endpoints
 
-These routes require a valid Firebase ID token (`Authorization: Bearer <idToken>`) and are called directly by the PulseWatch web client:
+These routes require a valid Firebase ID token (`Authorization: Bearer <idToken>`) and are called directly by the ExoNox web client:
 
 | Method & Path | Purpose |
 | --- | --- |

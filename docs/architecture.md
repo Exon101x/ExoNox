@@ -1,6 +1,6 @@
 # Architecture
 
-PulseWatch is a full-stack TypeScript application combining a React 19 + Vite single-page app with an Express backend (`server.ts`) and Firebase (Authentication + Cloud Firestore).
+ExoNox is a full-stack TypeScript application combining a React 19 + Vite single-page app with an Express backend (`server.ts`) and Firebase (Authentication + Cloud Firestore).
 
 ## High-Level System Map
 

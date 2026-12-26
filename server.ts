@@ -24,6 +24,15 @@ import {
   stripIpv6Brackets,
 } from './src/lib/url-safety.ts';
 import {
+  AuthAbuseTracker,
+  buildCspHeader,
+  decryptSnapshot,
+  encryptSnapshot,
+  isAllowedBrowserOrigin,
+  isJsonContentType,
+  logSecurityEvent,
+} from './src/lib/server-security.ts';
+import {
   buildRssFeedXml,
   evaluateAntiFlapping,
   formatDuration,
@@ -69,46 +78,135 @@ interface AuthRequest extends Request {
   user?: DecodedIdToken;
 }
 
+const authAbuseTracker = new AuthAbuseTracker(20, 5 * 60_000, 5 * 60_000);
+
+function getClientIp(req: Request): string {
+  return req.ip || req.socket.remoteAddress || 'unknown';
+}
+
+function sendRateLimited(
+  req: Request,
+  res: Response,
+  retryAfterSeconds: number,
+  eventName: string,
+  reason: string,
+): void {
+  res.setHeader('Retry-After', String(retryAfterSeconds));
+  logSecurityEvent({
+    level: 'warn',
+    event: eventName,
+    route: req.path,
+    method: req.method,
+    status: 429,
+    ip: getClientIp(req),
+    reason,
+  });
+  res.status(429).json({
+    error: 'Rate limit exceeded. Please wait before retrying.',
+    code: 'RATE_LIMITED',
+    retryAfterSeconds,
+  });
+}
+
+function checkAuthCooldown(req: Request, res: Response): boolean {
+  const status = authAbuseTracker.check(getClientIp(req));
+  if (status.blocked) {
+    sendRateLimited(req, res, status.retryAfterSeconds, 'auth.cooldown', 'Repeated auth failures');
+    return false;
+  }
+  return true;
+}
+
 const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  if (!checkAuthCooldown(req, res)) return;
+  const ip = getClientIp(req);
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Unauthorized: Missing bearer token' });
+    const tracked = authAbuseTracker.recordFailure(ip);
+    logSecurityEvent({
+      level: 'warn',
+      event: tracked.newlyBlocked ? 'auth.cooldown_triggered' : 'auth.missing_token',
+      route: req.path,
+      method: req.method,
+      status: 401,
+      ip,
+      reason: 'Missing bearer token',
+    });
+    res.status(401).json({ error: 'Unauthorized: Missing bearer token', code: 'UNAUTHORIZED' });
     return;
   }
   const token = header.slice('Bearer '.length).trim();
   if (!token || token.split('.').length !== 3) {
-    res.status(401).json({ error: 'Unauthorized: Invalid bearer token format' });
+    const tracked = authAbuseTracker.recordFailure(ip);
+    logSecurityEvent({
+      level: 'warn',
+      event: tracked.newlyBlocked ? 'auth.cooldown_triggered' : 'auth.invalid_token_format',
+      route: req.path,
+      method: req.method,
+      status: 401,
+      ip,
+      reason: 'Invalid bearer token format',
+    });
+    res.status(401).json({ error: 'Unauthorized: Invalid bearer token format', code: 'UNAUTHORIZED' });
     return;
   }
   try {
     const decoded = await adminAuth.verifyIdToken(token);
     if (decoded.email_verified !== true) {
-      res.status(403).json({ error: 'Forbidden: Verified email required' });
+      logSecurityEvent({
+        level: 'warn',
+        event: 'auth.unverified_email',
+        route: req.path,
+        method: req.method,
+        status: 403,
+        ip,
+        reason: 'Email not verified',
+      });
+      res.status(403).json({ error: 'Forbidden: Verified email required', code: 'EMAIL_UNVERIFIED' });
       return;
     }
+    authAbuseTracker.recordSuccess(ip);
     req.user = decoded;
     next();
   } catch (err) {
-    console.warn('Rejected invalid Firebase ID token:', err instanceof Error ? err.message : 'unknown error');
-    res.status(401).json({ error: 'Unauthorized: Invalid or expired token' });
+    const tracked = authAbuseTracker.recordFailure(ip);
+    logSecurityEvent({
+      level: 'warn',
+      event: tracked.newlyBlocked ? 'auth.cooldown_triggered' : 'auth.invalid_token',
+      route: req.path,
+      method: req.method,
+      status: 401,
+      ip,
+      reason: err instanceof Error ? err.message : 'Invalid or expired token',
+    });
+    res.status(401).json({ error: 'Unauthorized: Invalid or expired token', code: 'UNAUTHORIZED' });
   }
 };
 
-// Lightweight sliding-window per-user rate limiter to protect outbound network routes.
+// Lightweight sliding-window per-user / per-IP rate limiter with standard headers.
 const rateBuckets = new Map<string, number[]>();
 function createRateLimiter(bucketName: string, maxRequests: number, windowMs: number) {
   return (req: AuthRequest, res: Response, next: NextFunction): void => {
-    const uid = req.user?.uid ?? req.ip ?? 'anon';
+    const uid = req.user?.uid ?? getClientIp(req);
     const key = `${bucketName}:${uid}`;
     const now = Date.now();
     const cutoff = now - windowMs;
     const timestamps = (rateBuckets.get(key) ?? []).filter((t) => t > cutoff);
+    const resetSeconds = timestamps.length > 0
+      ? Math.max(1, Math.ceil((timestamps[0] + windowMs - now) / 1000))
+      : Math.max(1, Math.ceil(windowMs / 1000));
+
+    res.setHeader('RateLimit-Limit', String(maxRequests));
+    res.setHeader('RateLimit-Reset', String(resetSeconds));
+
     if (timestamps.length >= maxRequests) {
-      res.status(429).json({ error: 'Rate limit exceeded. Please wait before retrying.' });
+      res.setHeader('RateLimit-Remaining', '0');
+      sendRateLimited(req, res, resetSeconds, 'rate_limit.exceeded', `Bucket ${bucketName}`);
       return;
     }
     timestamps.push(now);
     rateBuckets.set(key, timestamps);
+    res.setHeader('RateLimit-Remaining', String(Math.max(0, maxRequests - timestamps.length)));
     if (rateBuckets.size > 5000) {
       for (const [k, list] of rateBuckets.entries()) {
         if (list.every((t) => t <= cutoff)) rateBuckets.delete(k);
@@ -514,7 +612,7 @@ function buildWebhookPayload(
   const durationLabel = formatDuration(input.durationSeconds);
   const summary =
     input.eventType === 'TEST'
-      ? `PulseWatch Telegram verification for ${input.monitorName}.`
+      ? `ExoNox Telegram verification for ${input.monitorName}.`
       : input.eventType === 'RESOLVED'
         ? `${input.monitorName} recovered after ${durationLabel}.`
         : input.eventType === 'ESCALATION'
@@ -522,7 +620,7 @@ function buildWebhookPayload(
           : `${input.monitorName} (${input.monitorUrl}) — ${input.rootCauseCode}: ${input.rootCauseMessage}`;
   const genericSummary =
     input.eventType === 'TEST'
-      ? `PulseWatch webhook verification for ${input.monitorName}.`
+      ? `ExoNox webhook verification for ${input.monitorName}.`
       : summary;
 
   if (input.channelType === 'TELEGRAM') {
@@ -547,7 +645,7 @@ function buildWebhookPayload(
             ? 0xd97706
             : 0x3b82f6;
     return {
-      username: 'PulseWatch',
+      username: 'ExoNox',
       embeds: [
         {
           title: `${statusLabel}: ${input.monitorName}`,
@@ -577,7 +675,7 @@ function buildWebhookPayload(
   }
 
   return {
-    source: 'PulseWatch',
+    source: 'ExoNox',
     event: input.eventType,
     monitor: { name: input.monitorName, url: input.monitorUrl },
     incident: {
@@ -860,7 +958,7 @@ async function performProbe(input: z.infer<typeof probeSchema>): Promise<ProbeRe
     };
   }
 
-  const headers: Record<string, string> = { 'User-Agent': 'PulseWatch-Probe/1.0' };
+  const headers: Record<string, string> = { 'User-Agent': 'ExoNox-Probe/1.0' };
   let headerCount = 0;
   let hasContentType = false;
   for (const [k, v] of Object.entries(input.customHeaders)) {
@@ -1032,7 +1130,7 @@ async function sendWebhookDispatch(input: z.infer<typeof webhookSchema>): Promis
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'PulseWatch-Webhook/1.0',
+          'User-Agent': 'ExoNox-Webhook/1.0',
         },
         body: payload,
         timeoutMs: 5000,
@@ -1166,7 +1264,7 @@ async function sendPushDispatch(input: z.infer<typeof pushSchema>): Promise<Disp
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          'User-Agent': 'PulseWatch-Push/1.0',
+          'User-Agent': 'ExoNox-Push/1.0',
         },
         body: payload,
         timeoutMs: 5000,
@@ -1318,6 +1416,8 @@ const workerUsers = new Map<string, WorkerUserState>();
 const inFlightMonitors = new Set<string>();
 let persistTimer: NodeJS.Timeout | null = null;
 
+const WORKER_ENCRYPTION_KEY = (process.env.WORKER_ENCRYPTION_KEY ?? '').trim();
+
 function flushWorkerSnapshot() {
   if (persistTimer) {
     clearTimeout(persistTimer);
@@ -1342,8 +1442,12 @@ function flushWorkerSnapshot() {
       escalatedIncidentIds: Array.from(state.escalatedIncidentIds).slice(-200),
       lastTickAt: state.lastTickAt,
     }));
+    const plaintext = JSON.stringify({ users: serialized });
+    const payload = WORKER_ENCRYPTION_KEY.length >= 16
+      ? encryptSnapshot(plaintext, WORKER_ENCRYPTION_KEY)
+      : plaintext;
     const tmpPath = `${WORKER_SNAPSHOT_PATH}.tmp`;
-    fs.writeFileSync(tmpPath, JSON.stringify({ users: serialized }), {
+    fs.writeFileSync(tmpPath, payload, {
       encoding: 'utf8',
       mode: 0o600,
     });
@@ -1353,8 +1457,12 @@ function flushWorkerSnapshot() {
     } catch {
       // Best-effort permission tightening
     }
-  } catch {
-    // Best-effort local persistence
+  } catch (err) {
+    logSecurityEvent({
+      level: 'error',
+      event: 'snapshot.write_failed',
+      reason: err instanceof Error ? err.message : 'Write error',
+    });
   }
 }
 
@@ -1374,7 +1482,25 @@ function loadWorkerSnapshot() {
     } catch {
       // Best-effort permission tightening
     }
-    const raw = JSON.parse(fs.readFileSync(WORKER_SNAPSHOT_PATH, 'utf8')) as {
+    const rawFile = fs.readFileSync(WORKER_SNAPSHOT_PATH, 'utf8');
+    const decoded = decryptSnapshot(rawFile, WORKER_ENCRYPTION_KEY);
+    if (!decoded.plaintext) {
+      logSecurityEvent({
+        level: 'error',
+        event: 'snapshot.load_rejected',
+        reason: decoded.error || 'Snapshot rejected',
+      });
+      return;
+    }
+    if (decoded.shouldMigrate) {
+      logSecurityEvent({
+        level: 'info',
+        event: 'snapshot.encryption_migration_scheduled',
+        reason: 'Legacy plaintext snapshot will be encrypted on next write',
+      });
+      scheduleWorkerPersist();
+    }
+    const raw = JSON.parse(decoded.plaintext) as {
       users?: Array<{
         uid: string;
         expoPushToken: string;
@@ -1879,8 +2005,6 @@ const PUBLIC_SITEMAP_ROUTES = [
   '/showcase',
   '/pricing',
   '/docs',
-  '/brand',
-  '/changelog',
   '/contact',
   '/security',
   '/privacy',
@@ -1891,18 +2015,106 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use((_req, res, next) => {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const cspHeader = buildCspHeader(isProduction);
+  const configuredAllowedOrigins = [
+    normalizePublicOrigin(process.env.PUBLIC_SITE_URL),
+    normalizePublicOrigin(process.env.APP_URL),
+  ].filter(Boolean);
+
+  if (isProduction && WORKER_ENCRYPTION_KEY.length < 16) {
+    logSecurityEvent({
+      level: 'warn',
+      event: 'snapshot.encryption_disabled',
+      reason: 'Set WORKER_ENCRYPTION_KEY (16+ chars) to encrypt worker snapshots at rest',
+    });
+  }
+
+  app.use((req, res, next) => {
+    res.setHeader('Content-Security-Policy', cspHeader);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader('X-DNS-Prefetch-Control', 'off');
+    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+
+    const isEmbedPublicApi =
+      req.path === '/api/badge' || req.path.startsWith('/api/status-feed/');
+    res.setHeader('Cross-Origin-Resource-Policy', isEmbedPublicApi ? 'cross-origin' : 'same-origin');
+
+    const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+    if (isProduction && isHttps) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+
+    if (
+      req.path.startsWith('/api/v1/') ||
+      req.path.startsWith('/api/scheduler/') ||
+      req.path === '/api/probe' ||
+      req.path === '/api/webhook' ||
+      req.path === '/api/push'
+    ) {
+      res.setHeader('Cache-Control', 'no-store');
+    }
     next();
   });
+
   app.use(express.json({ limit: '128kb' }));
+
+  const enforceOriginAndJson = (options?: { requireBody?: boolean }) => {
+    const requireBody = options?.requireBody ?? true;
+    return (req: Request, res: Response, next: NextFunction): void => {
+      const forwardedHost = typeof req.headers['x-forwarded-host'] === 'string'
+        ? req.headers['x-forwarded-host'].split(',')[0].trim()
+        : undefined;
+      const requestHost = forwardedHost || req.get('host');
+      const originCheck = isAllowedBrowserOrigin({
+        origin: typeof req.headers.origin === 'string' ? req.headers.origin : undefined,
+        referer: typeof req.headers.referer === 'string' ? req.headers.referer : undefined,
+        requestHost,
+        configuredOrigins: configuredAllowedOrigins,
+        allowDevAndPreviewHosts: !isProduction || Boolean(requestHost?.endsWith('.run.app')),
+      });
+      if (!originCheck.allowed) {
+        logSecurityEvent({
+          level: 'warn',
+          event: 'request.origin_blocked',
+          route: req.path,
+          method: req.method,
+          status: 403,
+          ip: getClientIp(req),
+          reason: `Disallowed origin ${originCheck.sourceOrigin}`,
+        });
+        res.status(403).json({ error: 'Forbidden: Cross-origin request blocked.', code: 'ORIGIN_BLOCKED' });
+        return;
+      }
+
+      const contentLength = Number(req.headers['content-length'] ?? '0');
+      const hasBody = (Number.isFinite(contentLength) && contentLength > 0) || Boolean(req.headers['transfer-encoding']);
+      if ((requireBody || hasBody) && !isJsonContentType(req.headers['content-type'])) {
+        logSecurityEvent({
+          level: 'warn',
+          event: 'request.invalid_content_type',
+          route: req.path,
+          method: req.method,
+          status: 415,
+          ip: getClientIp(req),
+          reason: 'Expected application/json content type',
+        });
+        res.status(415).json({ error: 'Unsupported Media Type: Expected application/json.', code: 'UNSUPPORTED_MEDIA_TYPE' });
+        return;
+      }
+      next();
+    };
+  };
 
   const probeLimiter = createRateLimiter('probe', 60, 60_000);
   const webhookLimiter = createRateLimiter('webhook', 20, 60_000);
   const pushLimiter = createRateLimiter('push', 20, 60_000);
   const schedulerLimiter = createRateLimiter('scheduler', 40, 60_000);
+  const badgeLimiter = createRateLimiter('badge', 120, 60_000);
+  const publicFeedLimiter = createRateLimiter('public-feed', 60, 60_000);
 
   // Restore previously synced background worker schedules from local snapshot
   loadWorkerSnapshot();
@@ -1920,7 +2132,7 @@ async function startServer() {
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       status: 'ok',
-      service: 'pulsewatch',
+      service: 'exonox',
       env: process.env.NODE_ENV === 'production' ? 'production' : 'development',
       uptimeSeconds: Math.round(process.uptime()),
       timestamp: Date.now(),
@@ -2101,7 +2313,7 @@ async function startServer() {
     }
   }
 
-  app.get('/api/badge', async (req, res) => {
+  app.get('/api/badge', badgeLimiter, async (req, res) => {
     const slug = typeof req.query.slug === 'string' && BADGE_SLUG_RE.test(req.query.slug.trim()) ? req.query.slug.trim() : '';
     const monitorId = typeof req.query.monitor === 'string' && BADGE_ID_RE.test(req.query.monitor.trim()) ? req.query.monitor.trim() : '';
     const style = normalizeBadgeStyle(typeof req.query.style === 'string' ? req.query.style : undefined);
@@ -2136,7 +2348,7 @@ async function startServer() {
     }
 
     const svg = renderStatusBadgeSvg({
-      label: sanitizeBadgeLabel(labelOverride || 'PulseWatch'),
+      label: sanitizeBadgeLabel(labelOverride || 'ExoNox'),
       status,
       uptimePercent,
       metric,
@@ -2151,7 +2363,7 @@ async function startServer() {
   });
 
   // Real JSON & RSS feeds for the public demo status page
-  app.get('/api/status-feed/demo.json', (_req, res) => {
+  app.get('/api/status-feed/demo.json', publicFeedLimiter, (_req, res) => {
     const demo = buildDemoStatusPageData();
     res.json({
       page: demo.page,
@@ -2172,13 +2384,13 @@ async function startServer() {
     });
   });
 
-  app.get('/api/status-feed/demo.xml', (req, res) => {
+  app.get('/api/status-feed/demo.xml', publicFeedLimiter, (req, res) => {
     const demo = buildDemoStatusPageData();
     const baseOrigin = resolvePublicBaseUrl(req) || `http://localhost:${PORT}`;
     const xml = buildRssFeedXml({
-      title: demo.page?.title ?? 'PulseWatch Demo Status',
+      title: demo.page?.title ?? 'ExoNox Demo Status',
       link: `${baseOrigin}/status/demo`,
-      description: 'Live incident history feed for the PulseWatch demo status page.',
+      description: 'Live incident history feed for the ExoNox demo status page.',
       incidents: demo.incidents,
     });
     res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
@@ -2186,24 +2398,46 @@ async function startServer() {
   });
 
   // Real DNS-pinned HTTP(S) probe route with TLS cert inspection & optional body keyword assertion
-  app.post('/api/probe', requireAuth, probeLimiter, async (req: AuthRequest, res: Response) => {
+  app.post('/api/probe', enforceOriginAndJson(), requireAuth, probeLimiter, async (req: AuthRequest, res: Response) => {
     const parsed = probeSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: 'Invalid probe configuration.' });
+      res.status(400).json({ error: 'Invalid probe configuration.', code: 'INVALID_INPUT' });
       return;
     }
     const result = await performProbe(parsed.data);
+    if (result.errorCode === 'BLOCKED_URL') {
+      logSecurityEvent({
+        level: 'warn',
+        event: 'outbound.probe_blocked',
+        route: req.path,
+        method: req.method,
+        status: 200,
+        ip: getClientIp(req),
+        reason: result.errorMessage,
+      });
+    }
     res.json(result);
   });
 
   // Real Slack/Discord/Telegram/Generic webhook dispatcher
-  app.post('/api/webhook', requireAuth, webhookLimiter, async (req: AuthRequest, res: Response) => {
+  app.post('/api/webhook', enforceOriginAndJson(), requireAuth, webhookLimiter, async (req: AuthRequest, res: Response) => {
     const parsed = webhookSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: 'Invalid webhook dispatch payload.' });
+      res.status(400).json({ error: 'Invalid webhook dispatch payload.', code: 'INVALID_INPUT' });
       return;
     }
     const result = await sendWebhookDispatch(parsed.data);
+    if (result.deliveryStatus === 'FAILED' && /blocked|private|internal|localhost/i.test(result.errorMessage)) {
+      logSecurityEvent({
+        level: 'warn',
+        event: 'outbound.webhook_blocked',
+        route: req.path,
+        method: req.method,
+        status: 200,
+        ip: getClientIp(req),
+        reason: result.errorMessage,
+      });
+    }
     res.json({
       deliveryStatus: result.deliveryStatus === 'SENT' ? 'SENT' : 'FAILED',
       httpStatus: result.httpStatus,
@@ -2213,10 +2447,10 @@ async function startServer() {
   });
 
   // Expo Push API forwarder
-  app.post('/api/push', requireAuth, pushLimiter, async (req: AuthRequest, res: Response) => {
+  app.post('/api/push', enforceOriginAndJson(), requireAuth, pushLimiter, async (req: AuthRequest, res: Response) => {
     const parsed = pushSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: 'Invalid push notification payload.' });
+      res.status(400).json({ error: 'Invalid push notification payload.', code: 'INVALID_INPUT' });
       return;
     }
     const result = await sendPushDispatch(parsed.data);
@@ -2226,9 +2460,11 @@ async function startServer() {
   // Live Heartbeat / Cron-Job Check-in Endpoint (unauthenticated, token-verified, rate-limited)
   const heartbeatLimiter = createRateLimiter('heartbeat', 120, 60_000);
   app.all('/api/heartbeat/:token', heartbeatLimiter, async (req: Request, res: Response) => {
+    if (!checkAuthCooldown(req, res)) return;
     const rawToken = String(req.params.token ?? '').trim();
     if (!/^[a-zA-Z0-9_-]{12,64}$/.test(rawToken)) {
-      res.status(404).json({ error: 'Heartbeat token not found.' });
+      authAbuseTracker.recordFailure(getClientIp(req));
+      res.status(404).json({ error: 'Heartbeat token not found.', code: 'NOT_FOUND' });
       return;
     }
 
@@ -2247,10 +2483,22 @@ async function startServer() {
     }
 
     if (!matchedUser || !matchedMon) {
-      res.status(404).json({ error: 'Heartbeat token not found.' });
+      const ip = getClientIp(req);
+      const tracked = authAbuseTracker.recordFailure(ip);
+      logSecurityEvent({
+        level: 'warn',
+        event: tracked.newlyBlocked ? 'auth.cooldown_triggered' : 'heartbeat.unknown_token',
+        route: '/api/heartbeat/:token',
+        method: req.method,
+        status: 404,
+        ip,
+        reason: 'Heartbeat token not found',
+      });
+      res.status(404).json({ error: 'Heartbeat token not found.', code: 'NOT_FOUND' });
       return;
     }
 
+    authAbuseTracker.recordSuccess(getClientIp(req));
     const now = Date.now();
     const wasDown = matchedMon.currentStatus === 'DOWN';
     const durationSeconds =
@@ -2322,12 +2570,24 @@ async function startServer() {
   }
   const apiV1Limiter = createRateLimiter('apiv1', 60, 60_000);
   const requireApiKey = (req: ApiKeyRequest, res: Response, next: NextFunction): void => {
+    if (!checkAuthCooldown(req, res)) return;
+    const ip = getClientIp(req);
     const authHeader = req.headers.authorization;
     const xApiKey = typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'] : '';
     const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice('Bearer '.length).trim() : '';
     const rawKey = (xApiKey || bearer).trim();
     if (!rawKey || !rawKey.startsWith('pw_live_') || rawKey.length < 20 || rawKey.length > 128) {
-      res.status(401).json({ error: 'Unauthorized: Valid API key required (Authorization: Bearer pw_live_... or X-API-Key).' });
+      const tracked = authAbuseTracker.recordFailure(ip);
+      logSecurityEvent({
+        level: 'warn',
+        event: tracked.newlyBlocked ? 'auth.cooldown_triggered' : 'api_key.missing_or_invalid_format',
+        route: req.path,
+        method: req.method,
+        status: 401,
+        ip,
+        reason: 'Missing or malformed API key',
+      });
+      res.status(401).json({ error: 'Unauthorized: Valid API key required (Authorization: Bearer pw_live_... or X-API-Key).', code: 'UNAUTHORIZED' });
       return;
     }
 
@@ -2348,10 +2608,21 @@ async function startServer() {
     }
 
     if (!matchedUid || !matchedState || !matchedKey) {
-      res.status(401).json({ error: 'Unauthorized: API key not recognized or revoked.' });
+      const tracked = authAbuseTracker.recordFailure(ip);
+      logSecurityEvent({
+        level: 'warn',
+        event: tracked.newlyBlocked ? 'auth.cooldown_triggered' : 'api_key.unrecognized',
+        route: req.path,
+        method: req.method,
+        status: 401,
+        ip,
+        reason: 'API key not recognized or revoked',
+      });
+      res.status(401).json({ error: 'Unauthorized: API key not recognized or revoked.', code: 'UNAUTHORIZED' });
       return;
     }
 
+    authAbuseTracker.recordSuccess(ip);
     const now = Date.now();
     matchedKey.lastUsedAt = now;
     matchedState.apiKeyUsageUpdates.set(matchedKey.id, now);
@@ -2399,7 +2670,7 @@ async function startServer() {
             ? 'DEGRADED'
             : 'OPERATIONAL';
     res.json({
-      title: state.statusTitle || 'PulseWatch Workspace',
+      title: state.statusTitle || 'ExoNox Workspace',
       slug: state.statusSlug || '',
       overallStatus,
       summary: {
@@ -2441,7 +2712,7 @@ async function startServer() {
   });
 
   // Register/refresh authenticated user's monitors, channels, alert policy, API keys, and incidents in the server worker
-  app.post('/api/scheduler/sync', requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
+  app.post('/api/scheduler/sync', enforceOriginAndJson(), requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
     const uid = req.user!.uid;
     const parsed = schedulerSyncSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -2595,11 +2866,11 @@ async function startServer() {
   });
 
   // Explicitly remove deleted monitors from server worker memory
-  app.post('/api/scheduler/remove', requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
+  app.post('/api/scheduler/remove', enforceOriginAndJson(), requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
     const uid = req.user!.uid;
     const parsed = schedulerRemoveSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: 'Invalid remove payload.' });
+      res.status(400).json({ error: 'Invalid remove payload.', code: 'INVALID_INPUT' });
       return;
     }
     const state = workerUsers.get(uid);
@@ -2613,7 +2884,7 @@ async function startServer() {
   });
 
   // Purge all worker state (monitors, channels, maintenance windows, push token, events) for the signed-in user
-  app.post('/api/scheduler/clear', requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
+  app.post('/api/scheduler/clear', enforceOriginAndJson({ requireBody: false }), requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
     const uid = req.user!.uid;
     if (workerUsers.delete(uid)) {
       scheduleWorkerPersist();
@@ -2677,7 +2948,7 @@ async function startServer() {
   }
 
   const server = app.listen(PORT, HOST, () => {
-    console.log(`PulseWatch server running on http://${HOST}:${PORT}`);
+    console.log(`ExoNox server running on http://${HOST}:${PORT}`);
   });
 
   let shuttingDown = false;
@@ -2700,6 +2971,6 @@ async function startServer() {
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start PulseWatch server:', err);
+  console.error('Failed to start ExoNox server:', err);
   process.exit(1);
 });

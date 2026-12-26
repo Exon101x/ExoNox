@@ -1,6 +1,6 @@
-# Contributing to PulseWatch
+# Contributing to ExoNox
 
-Thank you for helping improve PulseWatch. Follow this guide to keep changes small, safe, and consistent with the codebase.
+Thank you for helping improve ExoNox. Follow this guide to keep changes small, safe, and consistent with the codebase.
 
 ## Development Setup
 

@@ -104,10 +104,10 @@ export function AuthScreen({ initialMode, onSwitchRoute }: AuthScreenProps) {
 
   const heading =
     mode === 'signup'
-      ? 'Create your PulseWatch account'
+      ? 'Create your ExoNox account'
       : mode === 'reset'
         ? 'Reset your password'
-        : 'Sign in to PulseWatch';
+        : 'Sign in to ExoNox';
 
   const subtitle =
     mode === 'signup'
@@ -310,7 +310,7 @@ export function AuthScreen({ initialMode, onSwitchRoute }: AuthScreenProps) {
           <div className="pt-3 border-t border-white/[0.08] text-center text-xs text-[#94A3B8]">
             {mode === 'login' ? (
               <>
-                New to PulseWatch?{' '}
+                New to ExoNox?{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('signup')}
@@ -344,7 +344,7 @@ export function AuthScreen({ initialMode, onSwitchRoute }: AuthScreenProps) {
         </div>
 
         <p className="text-center text-[11px] text-[#64748B] leading-relaxed">
-          By continuing, you agree to PulseWatch&apos;s{' '}
+          By continuing, you agree to ExoNox&apos;s{' '}
           <button
             type="button"
             onClick={() => onSwitchRoute('security')}

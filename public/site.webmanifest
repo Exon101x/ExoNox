@@ -1,6 +1,6 @@
 {
-  "name": "PulseWatch — Calm API Uptime & Status Pages",
-  "short_name": "PulseWatch",
+  "name": "ExoNox — Calm API Uptime & Status Pages",
+  "short_name": "ExoNox",
   "description": "Developer API uptime monitoring with two-strike anti-flapping, p50/p95/p99 latency tracking, heartbeat cron check-ins, incident escalation, and public status pages.",
   "start_url": "/",
   "display": "standalone",

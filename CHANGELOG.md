@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to PulseWatch are documented in this file.
+All notable changes to ExoNox are documented in this file.
 
 ## [Unreleased]
 

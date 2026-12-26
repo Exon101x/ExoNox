@@ -32,7 +32,7 @@
     <rect width="96" height="96" rx="24" fill="#101622" stroke="#263349" stroke-width="2.5"/>
     <path d="M16 49H30L37 62L48 29L58 58L65 49H80" stroke="url(#pw-banner-pulse)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="640" y="346" text-anchor="middle" fill="#F8FAFC" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="84" font-weight="800" letter-spacing="-2.6">PulseWatch</text>
+  <text x="640" y="346" text-anchor="middle" fill="#F8FAFC" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="84" font-weight="800" letter-spacing="-2.6">ExoNox</text>
   <text x="640" y="400" text-anchor="middle" fill="#94A3B8" font-family="'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="26" font-weight="500" letter-spacing="0.2">Calm API Uptime &amp; Status Pages</text>
   <rect x="44" y="44" width="1192" height="552" rx="24" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.5"/>
 </svg>

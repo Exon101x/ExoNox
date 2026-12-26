@@ -1,6 +1,6 @@
 # Deployment
 
-PulseWatch compiles into a standalone Node.js 22 production build: static web assets in `dist/` and a bundled Express server in `dist-server/server.mjs` (kept outside `dist/` so server code is never served publicly).
+ExoNox compiles into a standalone Node.js 22 production build: static web assets in `dist/` and a bundled Express server in `dist-server/server.mjs` (kept outside `dist/` so server code is never served publicly).
 
 ## Environment Variables
 
@@ -85,7 +85,7 @@ npx firebase-tools deploy --only firestore:rules,firestore:indexes
 
 ## Health, SEO & Pre-Launch Checklist
 
-- **Health probe**: `GET /api/health` (returns `{ status: "ok", service: "pulsewatch", env, uptimeSeconds, timestamp }`)
+- **Health probe**: `GET /api/health` (returns `{ status: "ok", service: "exonox", env, uptimeSeconds, timestamp }`)
 - **SEO endpoints**: `GET /robots.txt` and `GET /sitemap.xml` dynamically use `PUBLIC_SITE_URL` → `APP_URL` → forwarded host
 - **Brand assets**: `/brand/favicon.svg` and `/brand/pulsewatch-repo-banner.jpg` return HTTP `200`
 - **Graceful shutdown**: `SIGTERM` and `SIGINT` stop timers, flush the worker snapshot atomically (`0600` permissions), and close active connections

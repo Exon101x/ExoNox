@@ -16,6 +16,7 @@ import {
   type DocumentReference,
   type Unsubscribe,
   onSnapshot,
+  enableNetwork,
 } from 'firebase/firestore';
 import { auth, authFetch, db, handleFirestoreError, OperationType } from './firebase.ts';
 import {
@@ -181,16 +182,25 @@ export async function ensureUserProfile(uid: string, email: string, displayName:
   const ref = doc(db, 'users', uid);
   let snap;
   try {
-    try {
-      snap = await getDoc(ref);
-    } catch (firstErr) {
-      const msg = firstErr instanceof Error ? firstErr.message : String(firstErr);
-      if (msg.includes('the client is offline') || msg.includes('unavailable')) {
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+    let lastReadErr: unknown;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
         snap = await getDoc(ref);
-      } else {
-        throw firstErr;
+        lastReadErr = undefined;
+        break;
+      } catch (err) {
+        lastReadErr = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        if (attempt < 2 && (msg.includes('the client is offline') || msg.includes('unavailable'))) {
+          await enableNetwork(db).catch(() => {});
+          await new Promise((resolve) => setTimeout(resolve, 1200 * (attempt + 1)));
+          continue;
+        }
+        throw err;
       }
+    }
+    if (lastReadErr !== undefined || !snap) {
+      throw lastReadErr ?? new Error('Unable to load user profile.');
     }
   } catch (readError) {
     handleFirestoreError(readError, OperationType.GET, path);
@@ -224,7 +234,7 @@ export async function ensureUserProfile(uid: string, email: string, displayName:
       email: email.slice(0, 254),
       displayName: (displayName || email.split('@')[0] || 'Developer').slice(0, 100),
       statusSlug,
-      statusTitle: `${(displayName || 'PulseWatch').slice(0, 60)} Service Status`,
+      statusTitle: `${(displayName || 'ExoNox').slice(0, 60)} Service Status`,
       expoPushToken: '',
       onboardingCompleted: false,
       showInShowcase: false,
@@ -2148,10 +2158,10 @@ export async function sendTestWebhook(profile: UserProfile, channel: AlertChanne
       channelType: channel.channelType,
       webhookUrl: channel.webhookUrl,
       eventType: 'TEST',
-      monitorName: 'PulseWatch Test Probe',
+      monitorName: 'ExoNox Test Probe',
       monitorUrl: 'https://api.github.com',
       rootCauseCode: 'TEST',
-      rootCauseMessage: 'Verification message from PulseWatch.',
+      rootCauseMessage: 'Verification message from ExoNox.',
       durationSeconds: 0,
     }),
   });
@@ -2176,7 +2186,7 @@ export async function sendTestWebhook(profile: UserProfile, channel: AlertChanne
     ownerId: profile.uid,
     incidentId: '',
     monitorId: '',
-    monitorName: 'PulseWatch Test',
+    monitorName: 'ExoNox Test',
     channelType: 'WEBHOOK',
     eventType: 'TEST',
     destination: channel.name.slice(0, 200),

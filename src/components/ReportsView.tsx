@@ -77,7 +77,7 @@ export function ReportsView({ monitors }: ReportsViewProps) {
         lat.p99,
       ]),
     );
-    triggerTextDownload(`pulsewatch-sla-report-${range}.csv`, csv, 'text/csv;charset=utf-8');
+    triggerTextDownload(`exonox-sla-report-${range}.csv`, csv, 'text/csv;charset=utf-8');
   }
 
   function handleExportJson() {
@@ -97,7 +97,7 @@ export function ReportsView({ monitors }: ReportsViewProps) {
       })),
     };
     triggerTextDownload(
-      `pulsewatch-sla-report-${range}.json`,
+      `exonox-sla-report-${range}.json`,
       JSON.stringify(payload, null, 2),
       'application/json;charset=utf-8',
     );

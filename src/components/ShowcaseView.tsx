@@ -71,12 +71,12 @@ export function ShowcaseView({ onOpenStatusSlug, onNavigate, isSignedIn = false 
   }
 
   return (
-    <div className="max-w-6xl w-full mx-auto px-6 py-14 sm:py-16 space-y-12">
+    <div className="max-w-6xl w-full min-w-0 mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12 overflow-x-clip">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="space-y-2.5 max-w-2xl">
           <p className="text-xs font-medium text-[#60A5FA]">Public Showcase</p>
           <h1 className="font-display fluid-page-title font-bold text-white">
-            Live status pages built with PulseWatch
+            Live status pages built with ExoNox
           </h1>
           <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
             Browse the interactive sample page or explore workspaces whose owners chose to list their public status broadsheet here.
