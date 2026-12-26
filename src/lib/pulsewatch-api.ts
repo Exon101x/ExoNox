@@ -38,7 +38,7 @@ import {
   buildSampleDailyHistory,
   buildSampleLatencies,
 } from './metrics.ts';
-import { isValidExpoPushToken, isValidHeaderName } from './url-safety.ts';
+import { isValidExpoPushToken, isValidHeaderName, maskExpoPushToken } from './url-safety.ts';
 import type {
   AlertChannel,
   AlertDelivery,
@@ -1241,7 +1241,7 @@ async function dispatchAlerts(
     monitorName: incident.monitorName.slice(0, 80),
     channelType: 'PUSH',
     eventType,
-    destination: profile.expoPushToken || 'Mobile Companion Preview',
+    destination: maskExpoPushToken(profile.expoPushToken || ''),
     title: title.slice(0, 120),
     body: body.slice(0, 300),
     deliveryStatus: pushStatus,

@@ -19,6 +19,7 @@ import {
   isRestrictedIp,
   isValidExpoPushToken,
   isValidHeaderName,
+  maskExpoPushToken,
   parseTelegramWebhookUrl,
   stripIpv6Brackets,
 } from './src/lib/url-safety.ts';
@@ -137,7 +138,7 @@ async function resolveAndValidateOutboundUrl(rawUrl: string): Promise<ResolvedTa
     throw new Error('Embedded credentials in target URLs are not permitted.');
   }
   const rawHostname = parsed.hostname.toLowerCase();
-  const hostname = stripIpv6Brackets(rawHostname);
+  const hostname = stripIpv6Brackets(rawHostname).replace(/\.+$/, '');
   if (
     !hostname ||
     hostname === 'localhost' ||
@@ -668,9 +669,26 @@ async function performTcpProbe(rawTarget: string, timeoutMs: number): Promise<Pr
       checkedAt,
     };
   }
-  let resolvedIp = host;
-  if (net.isIP(host)) {
-    if (isRestrictedIp(host)) {
+  const normalizedHost = stripIpv6Brackets(host).toLowerCase().replace(/\.+$/, '');
+  if (
+    !normalizedHost ||
+    normalizedHost === 'localhost' ||
+    normalizedHost.endsWith('.localhost') ||
+    normalizedHost.endsWith('.local') ||
+    normalizedHost.endsWith('.internal')
+  ) {
+    return {
+      statusCode: 0,
+      responseTimeMs: 0,
+      isUp: false,
+      errorCode: 'BLOCKED_URL',
+      errorMessage: 'Internal or localhost TCP targets are blocked.',
+      checkedAt,
+    };
+  }
+  let resolvedIp = normalizedHost;
+  if (net.isIP(normalizedHost)) {
+    if (isRestrictedIp(normalizedHost)) {
       return {
         statusCode: 0,
         responseTimeMs: 0,
@@ -682,7 +700,7 @@ async function performTcpProbe(rawTarget: string, timeoutMs: number): Promise<Pr
     }
   } else {
     try {
-      const records = await dns.lookup(host, { all: true, verbatim: true });
+      const records = await dns.lookup(normalizedHost, { all: true, verbatim: true });
       if (!records.length || records.some((r) => isRestrictedIp(r.address))) {
         return {
           statusCode: 0,
@@ -752,7 +770,7 @@ async function performDnsProbe(rawTarget: string): Promise<ProbeResponse> {
     .split('/')[0]
     .split('?')[0]
     .replace(/:\d+$/, '')
-    .replace(/\.$/, '')
+    .replace(/\.+$/, '')
     .toLowerCase();
   const isBlockedDomain =
     stripped === 'localhost' ||
@@ -1478,7 +1496,7 @@ async function dispatchTransitionAlerts(params: {
   deliveries.push({
     channelType: 'PUSH',
     eventType: alertEvent,
-    destination: userState.expoPushToken || 'Mobile Companion Preview',
+    destination: maskExpoPushToken(userState.expoPushToken),
     title: title.slice(0, 120),
     body: body.slice(0, 300),
     deliveryStatus: pushRes.deliveryStatus,
@@ -1831,7 +1849,7 @@ function escapeHtmlAttr(value: string): string {
 
 function injectCanonicalAndSocialMeta(html: string, baseUrl: string, requestPath: string): string {
   if (!baseUrl) return html;
-  const safePath = requestPath.startsWith('/') ? requestPath : `/${requestPath}`;
+  const safePath = `/${requestPath.replace(/^\/+/, '')}`;
   const canonicalUrl = `${baseUrl}${safePath === '/' ? '/' : safePath.replace(/\/+$/, '')}`;
   const bannerUrl = `${baseUrl}/brand/pulsewatch-repo-banner.jpg`;
 
@@ -2156,12 +2174,7 @@ async function startServer() {
 
   app.get('/api/status-feed/demo.xml', (req, res) => {
     const demo = buildDemoStatusPageData();
-    const configuredAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
-    const rawHost = String(req.get('host') ?? '').trim();
-    const safeHost = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost) ? rawHost : `localhost:${PORT}`;
-    const baseOrigin = /^https?:\/\//i.test(configuredAppUrl)
-      ? configuredAppUrl
-      : `${req.protocol === 'https' ? 'https' : 'http'}://${safeHost}`;
+    const baseOrigin = resolvePublicBaseUrl(req) || `http://localhost:${PORT}`;
     const xml = buildRssFeedXml({
       title: demo.page?.title ?? 'PulseWatch Demo Status',
       link: `${baseOrigin}/status/demo`,
@@ -2482,10 +2495,24 @@ async function startServer() {
       lastUsedAt: Math.max(k.lastUsedAt, prevKeyUsage.get(k.id) ?? 0),
     }));
 
+    const claimedHeartbeatTokens = new Set<string>();
+    for (const [otherUid, otherState] of workerUsers.entries()) {
+      if (otherUid === uid) continue;
+      for (const otherMon of otherState.monitors.values()) {
+        if ((otherMon.checkType ?? 'HTTP') === 'HEARTBEAT' && otherMon.heartbeatToken) {
+          claimedHeartbeatTokens.add(otherMon.heartbeatToken);
+        }
+      }
+    }
+
     const nextIds = new Set<string>();
     for (const incoming of parsed.data.monitors) {
       nextIds.add(incoming.id);
       const prev = state.monitors.get(incoming.id);
+      const safeHeartbeatToken =
+        incoming.heartbeatToken && claimedHeartbeatTokens.has(incoming.heartbeatToken)
+          ? ''
+          : incoming.heartbeatToken;
       const targetChanged =
         Boolean(prev) &&
         (prev!.url !== incoming.url ||
@@ -2493,6 +2520,8 @@ async function startServer() {
           prev!.method !== incoming.method ||
           prev!.expectedStatus !== incoming.expectedStatus ||
           (prev!.expectedStatusMax ?? prev!.expectedStatus) !== (incoming.expectedStatusMax ?? incoming.expectedStatus) ||
+          (prev!.requestBody ?? '') !== (incoming.requestBody ?? '') ||
+          (prev!.expectedKeyword ?? '') !== (incoming.expectedKeyword ?? '') ||
           (prev!.expectedJsonPath ?? '') !== (incoming.expectedJsonPath ?? '') ||
           (prev!.expectedJsonValue ?? '') !== (incoming.expectedJsonValue ?? '') ||
           Boolean(prev!.failOnSlowLatency) !== Boolean(incoming.failOnSlowLatency) ||
@@ -2500,6 +2529,7 @@ async function startServer() {
       const serverIsNewer = !targetChanged && prev && prev.lastCheckedAt > incoming.lastCheckedAt;
       state.monitors.set(incoming.id, {
         ...incoming,
+        heartbeatToken: safeHeartbeatToken,
         lastHeartbeatAt: Math.max(incoming.lastHeartbeatAt ?? 0, prev?.lastHeartbeatAt ?? 0),
         currentStatus: serverIsNewer ? prev.currentStatus : incoming.currentStatus,
         consecutiveFailures: serverIsNewer ? prev.consecutiveFailures : targetChanged ? 0 : incoming.consecutiveFailures,

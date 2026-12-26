@@ -7,6 +7,7 @@ import {
   renderStatusBadgeSvg,
   sanitizeBadgeLabel,
 } from '../src/lib/badge.ts';
+import { maskExpoPushToken } from '../src/lib/url-safety.ts';
 
 // Label sanitization removes HTML angle brackets and control chars
 assert.equal(sanitizeBadgeLabel('  <script>API</script>  '), 'scriptAPI/script');
@@ -122,5 +123,25 @@ const parenSnippets = buildBadgeSnippets({
 });
 assert.ok(parenSnippets.markdown.includes('label=API+%28prod%29'));
 assert.ok(parenSnippets.markdown.includes('/status/acme%281%29'));
+
+// Reject unsafe URL schemes in badge embed snippets
+const unsafeSnippets = buildBadgeSnippets({
+  badgeUrl: 'javascript:alert(1)',
+  linkUrl: '//evil.example/phish',
+  label: 'API',
+  linkEnabled: true,
+  openInNewTab: true,
+});
+assert.equal(unsafeSnippets.url, '#');
+assert.ok(unsafeSnippets.html.includes('href="#"'));
+assert.ok(unsafeSnippets.html.includes('src="#"'));
+assert.ok(!unsafeSnippets.markdown.includes('javascript:'));
+
+// Mask Expo push tokens for workspace-readable alert delivery logs
+assert.equal(maskExpoPushToken(''), 'Mobile Companion Preview');
+assert.equal(maskExpoPushToken('ExponentPushToken[abcdefghijklmnop1234]'), 'ExponentPushToken[••••1234]');
+assert.equal(maskExpoPushToken('ExpoPushToken[xyz9876]'), 'ExpoPushToken[••••9876]');
+assert.equal(maskExpoPushToken('customtokenvalue'), '••••alue');
+assert.equal(maskExpoPushToken('short'), 'Push device');
 
 console.log('badge.test.ts: all assertions passed');

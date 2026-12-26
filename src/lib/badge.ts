@@ -220,6 +220,21 @@ function escapeMarkdownUrl(value: string): string {
   return value.replace(/\(/g, '%28').replace(/\)/g, '%29');
 }
 
+function sanitizeSnippetUrl(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return '#';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    // invalid URL
+  }
+  return '#';
+}
+
 export function buildBadgeSnippets(options: {
   badgeUrl: string;
   linkUrl: string;
@@ -228,12 +243,14 @@ export function buildBadgeSnippets(options: {
   openInNewTab: boolean;
 }): BadgeSnippets {
   const cleanLabel = sanitizeBadgeLabel(options.label);
+  const safeRawBadgeUrl = sanitizeSnippetUrl(options.badgeUrl);
+  const safeRawLinkUrl = sanitizeSnippetUrl(options.linkUrl);
   const altMd = escapeMarkdownAlt(cleanLabel);
-  const mdBadgeUrl = escapeMarkdownUrl(options.badgeUrl);
-  const mdLinkUrl = escapeMarkdownUrl(options.linkUrl);
+  const mdBadgeUrl = escapeMarkdownUrl(safeRawBadgeUrl);
+  const mdLinkUrl = escapeMarkdownUrl(safeRawLinkUrl);
   const altAttr = escapeAttr(`${cleanLabel} status`);
-  const safeBadgeUrl = escapeAttr(options.badgeUrl);
-  const safeLinkUrl = escapeAttr(options.linkUrl);
+  const safeBadgeUrl = escapeAttr(safeRawBadgeUrl);
+  const safeLinkUrl = escapeAttr(safeRawLinkUrl);
 
   const markdown = options.linkEnabled
     ? `[![${altMd}](${mdBadgeUrl})](${mdLinkUrl})`
@@ -249,11 +266,11 @@ export function buildBadgeSnippets(options: {
     : `<img src="${safeBadgeUrl}" alt="${altAttr}" />`;
 
   const rst = options.linkEnabled
-    ? `.. image:: ${options.badgeUrl}\n   :target: ${options.linkUrl}\n   :alt: ${cleanLabel} status`
-    : `.. image:: ${options.badgeUrl}\n   :alt: ${cleanLabel} status`;
+    ? `.. image:: ${safeRawBadgeUrl}\n   :target: ${safeRawLinkUrl}\n   :alt: ${cleanLabel} status`
+    : `.. image:: ${safeRawBadgeUrl}\n   :alt: ${cleanLabel} status`;
 
   return {
-    url: options.badgeUrl,
+    url: safeRawBadgeUrl,
     markdown,
     html,
     jsx,
