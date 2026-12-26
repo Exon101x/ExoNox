@@ -1,0 +1,18 @@
+# GitHub Repository Settings (Probot Settings / metadata reference)
+# Used automatically by the Probot Settings GitHub App, or as the single source of truth
+# for the repository About section, description, and topics.
+repository:
+  name: PulseWatch
+  description: Calm API uptime monitoring with two-strike anti-flapping, p50/p95/p99 latency tracking, heartbeat check-ins, and public status pages.
+  # Uncomment and set your live deployment URL once published:
+  # homepage: https://status.yourdomain.com
+  topics: uptime-monitoring, status-page, api-monitoring, incident-management, cron-monitoring, heartbeat, latency-tracking, webhooks, ssl-monitoring, observability, developer-tools, react, typescript, express, tailwindcss, firebase, firestore
+  default_branch: main
+  has_issues: true
+  has_projects: false
+  has_wiki: false
+  has_discussions: false
+  allow_squash_merge: true
+  allow_merge_commit: true
+  allow_rebase_merge: false
+  delete_branch_on_merge: true

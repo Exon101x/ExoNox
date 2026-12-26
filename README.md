@@ -25,11 +25,22 @@
 <p align="center">
   <strong>License:</strong> MIT &nbsp;·&nbsp;
   <strong>Runtime:</strong> Node.js 20+ &nbsp;·&nbsp;
-  <strong>Stack:</strong> React 19 · TypeScript · Tailwind CSS · Express · Firebase &nbsp;·&nbsp;
-  <strong>Topics:</strong> <code>uptime-monitoring</code> <code>status-page</code> <code>api-monitoring</code> <code>heartbeat</code>
+  <strong>Stack:</strong> React 19 · TypeScript · Tailwind CSS · Express · Firebase
 </p>
 
 ---
+
+## About
+
+**PulseWatch** is an open developer API uptime monitoring console and public status page studio. Watch HTTP/HTTPS, TCP, DNS, and cron heartbeat endpoints, assert JSON response paths, track `p50 / p95 / p99` latency and SSL expiration, suppress alert noise with two-strike anti-flapping and quiet hours, escalate real outages via Slack, Discord, Telegram, webhooks, or Expo push, and share branded public status pages with live SVG badges.
+
+- **Category**: Developer Tools · Observability · Site Reliability
+- **License**: MIT
+- **Primary Languages**: TypeScript, CSS, HTML
+- **Social Preview**: `public/brand/pulsewatch-repo-banner.jpg`
+
+**Tags / Topics**:
+`uptime-monitoring` `status-page` `api-monitoring` `incident-management` `cron-monitoring` `heartbeat` `latency-tracking` `webhooks` `ssl-monitoring` `observability` `developer-tools` `react` `typescript` `express` `tailwindcss` `firebase` `firestore`
 
 ## Highlights
 

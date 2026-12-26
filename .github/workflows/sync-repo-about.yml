@@ -1,0 +1,38 @@
+name: Sync GitHub About & Topics
+
+on:
+  workflow_dispatch:
+    inputs:
+      homepage:
+        description: Optional live URL for the repository About section
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  update-metadata:
+    name: Update repository description and topics
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update GitHub About section and topics
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          HOMEPAGE: ${{ github.event.inputs.homepage }}
+        run: |
+          set -euo pipefail
+          DESCRIPTION="Calm API uptime monitoring with two-strike anti-flapping, p50/p95/p99 latency tracking, heartbeat check-ins, and public status pages."
+          TOPICS="uptime-monitoring,status-page,api-monitoring,incident-management,cron-monitoring,heartbeat,latency-tracking,webhooks,ssl-monitoring,observability,developer-tools,react,typescript,express,tailwindcss,firebase,firestore"
+
+          if [ -n "${HOMEPAGE}" ]; then
+            gh repo edit "${REPO}" \
+              --description "${DESCRIPTION}" \
+              --homepage "${HOMEPAGE}" \
+              --add-topic "${TOPICS}"
+          else
+            gh repo edit "${REPO}" \
+              --description "${DESCRIPTION}" \
+              --add-topic "${TOPICS}"
+          fi

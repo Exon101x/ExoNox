@@ -18,6 +18,18 @@ Paste directly into **Repository → Settings → About → Topics**:
 uptime-monitoring, status-page, api-monitoring, incident-management, cron-monitoring, heartbeat, latency-tracking, webhooks, ssl-monitoring, observability, developer-tools, react, typescript, express, tailwindcss, firebase, firestore
 ```
 
+### Apply via GitHub CLI or Workflow
+
+Once pushed to GitHub, run the manual **`Sync GitHub About & Topics`** workflow (`.github/workflows/sync-repo-about.yml`, with a `REPO_ADMIN_TOKEN` secret granting repo administration access) or apply directly via `gh`:
+
+```bash
+gh repo edit \
+  --description "Calm API uptime monitoring with two-strike anti-flapping, p50/p95/p99 latency tracking, heartbeat check-ins, and public status pages." \
+  --add-topic "uptime-monitoring,status-page,api-monitoring,incident-management,cron-monitoring,heartbeat,latency-tracking,webhooks,ssl-monitoring,observability,developer-tools,react,typescript,express,tailwindcss,firebase,firestore"
+```
+
+Repository defaults are also tracked in `.github/settings.yml`.
+
 ## Descriptions by Length
 
 ### One-Liner (Tagline)
