@@ -9,6 +9,7 @@ import net from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
+import rateLimit from 'express-rate-limit';
 import { initializeApp, getApps, getApp } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
 import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
@@ -65,6 +66,7 @@ import type {
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const MAX_KEYWORD_BODY_BYTES = 131_072; // 128 KB cap for response keyword assertions
+const FORBIDDEN_HEADER_NAMES = new Set(['__proto__', 'constructor', 'prototype']);
 const MAX_WORKER_EVENTS_PER_USER = 200;
 const WORKER_TICK_MS = 5_000;
 
@@ -183,36 +185,25 @@ const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction):
   }
 };
 
-// Lightweight sliding-window per-user / per-IP rate limiter with standard headers.
-const rateBuckets = new Map<string, number[]>();
-function createRateLimiter(bucketName: string, maxRequests: number, windowMs: number) {
-  return (req: AuthRequest, res: Response, next: NextFunction): void => {
-    const uid = req.user?.uid ?? getClientIp(req);
-    const key = `${bucketName}:${uid}`;
-    const now = Date.now();
-    const cutoff = now - windowMs;
-    const timestamps = (rateBuckets.get(key) ?? []).filter((t) => t > cutoff);
-    const resetSeconds = timestamps.length > 0
-      ? Math.max(1, Math.ceil((timestamps[0] + windowMs - now) / 1000))
-      : Math.max(1, Math.ceil(windowMs / 1000));
-
-    res.setHeader('RateLimit-Limit', String(maxRequests));
-    res.setHeader('RateLimit-Reset', String(resetSeconds));
-
-    if (timestamps.length >= maxRequests) {
-      res.setHeader('RateLimit-Remaining', '0');
-      sendRateLimited(req, res, resetSeconds, 'rate_limit.exceeded', `Bucket ${bucketName}`);
-      return;
-    }
-    timestamps.push(now);
-    rateBuckets.set(key, timestamps);
-    res.setHeader('RateLimit-Remaining', String(Math.max(0, maxRequests - timestamps.length)));
-    if (rateBuckets.size > 5000) {
-      for (const [k, list] of rateBuckets.entries()) {
-        if (list.every((t) => t <= cutoff)) rateBuckets.delete(k);
-      }
-    }
-    next();
+// Per-user / per-IP rate limiting built on express-rate-limit.
+// Options stay shared, while each route uses its own rateLimit() middleware.
+function buildRateLimitOptions(bucketName: string, maxRequests: number, windowMs: number) {
+  return {
+    windowMs,
+    limit: maxRequests,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req: Request) =>
+      `${bucketName}:${(req as AuthRequest).user?.uid ?? getClientIp(req)}`,
+    handler: (req: Request, res: Response) => {
+      sendRateLimited(
+        req,
+        res,
+        Math.max(1, Math.ceil(windowMs / 1000)),
+        'rate_limit.exceeded',
+        `Bucket ${bucketName}`,
+      );
+    },
   };
 }
 
@@ -767,7 +758,10 @@ async function performTcpProbe(rawTarget: string, timeoutMs: number): Promise<Pr
       checkedAt,
     };
   }
-  const normalizedHost = stripIpv6Brackets(host).toLowerCase().replace(/\.+$/, '');
+  let normalizedHost = stripIpv6Brackets(host).toLowerCase();
+  while (normalizedHost.endsWith('.')) {
+    normalizedHost = normalizedHost.slice(0, -1);
+  }
   if (
     !normalizedHost ||
     normalizedHost === 'localhost' ||
@@ -859,24 +853,36 @@ async function performTcpProbe(rawTarget: string, timeoutMs: number): Promise<Pr
   });
 }
 
+function isValidDomainName(value: string): boolean {
+  if (value.length < 4 || value.length > 253) return false;
+  const labels = value.split('.');
+  if (labels.length < 2) return false;
+  if (labels.some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) {
+    return false;
+  }
+  const tld = labels[labels.length - 1];
+  return /^[a-z]{2,63}$/.test(tld) || /^xn--[a-z0-9-]{2,60}$/.test(tld);
+}
+
 async function performDnsProbe(rawTarget: string): Promise<ProbeResponse> {
   const checkedAt = Date.now();
-  const stripped = rawTarget
+  let stripped = rawTarget
     .trim()
     .replace(/^dns:\/\//i, '')
     .replace(/^https?:\/\//i, '')
     .split('/')[0]
     .split('?')[0]
     .replace(/:\d+$/, '')
-    .replace(/\.+$/, '')
     .toLowerCase();
+  while (stripped.endsWith('.')) {
+    stripped = stripped.slice(0, -1);
+  }
   const isBlockedDomain =
     stripped === 'localhost' ||
     stripped.endsWith('.localhost') ||
     stripped.endsWith('.local') ||
     stripped.endsWith('.internal');
-  const isValidDomain =
-    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/.test(stripped);
+  const isValidDomain = isValidDomainName(stripped);
   if (!stripped || /\s/.test(stripped) || isBlockedDomain || !isValidDomain) {
     return {
       statusCode: 0,
@@ -958,25 +964,32 @@ async function performProbe(input: z.infer<typeof probeSchema>): Promise<ProbeRe
     };
   }
 
-  const headers: Record<string, string> = { 'User-Agent': 'ExoNox-Probe/1.0' };
+  // Build request headers in a Map so an untrusted header name can never write
+  // onto an object prototype, then convert once for the HTTP client.
+  const headerMap = new Map<string, string>([['user-agent', 'ExoNox-Probe/1.0']]);
   let headerCount = 0;
   let hasContentType = false;
   for (const [k, v] of Object.entries(input.customHeaders)) {
     if (headerCount >= 10) break;
     if (!isValidHeaderName(k) || /[\r\n]/.test(v)) continue;
     const lower = k.trim().toLowerCase();
-    if (BLOCKED_HEADERS.has(lower)) continue;
+    if (BLOCKED_HEADERS.has(lower) || FORBIDDEN_HEADER_NAMES.has(lower)) continue;
     if (lower === 'content-type') hasContentType = true;
-    headers[k.trim()] = v.slice(0, 500);
+    if (headerMap.has(lower)) continue;
+    headerMap.set(lower, v.slice(0, 500));
     headerCount++;
   }
 
   const requestBody = input.method === 'POST' && input.requestBody ? input.requestBody : undefined;
   if (requestBody && !hasContentType) {
-    headers['Content-Type'] = requestBody.trim().startsWith('{') || requestBody.trim().startsWith('[')
-      ? 'application/json'
-      : 'text/plain; charset=utf-8';
+    headerMap.set(
+      'content-type',
+      requestBody.trim().startsWith('{') || requestBody.trim().startsWith('[')
+        ? 'application/json'
+        : 'text/plain; charset=utf-8',
+    );
   }
+  const headers: Record<string, string> = Object.fromEntries(headerMap);
 
   const expectedMin = input.expectedStatus;
   const expectedMax = Math.max(expectedMin, input.expectedStatusMax ?? expectedMin);
@@ -2109,12 +2122,12 @@ async function startServer() {
     };
   };
 
-  const probeLimiter = createRateLimiter('probe', 60, 60_000);
-  const webhookLimiter = createRateLimiter('webhook', 20, 60_000);
-  const pushLimiter = createRateLimiter('push', 20, 60_000);
-  const schedulerLimiter = createRateLimiter('scheduler', 40, 60_000);
-  const badgeLimiter = createRateLimiter('badge', 120, 60_000);
-  const publicFeedLimiter = createRateLimiter('public-feed', 60, 60_000);
+  const probeRateLimiter = rateLimit(buildRateLimitOptions('probe', 60, 60_000));
+  const webhookRateLimiter = rateLimit(buildRateLimitOptions('webhook', 20, 60_000));
+  const pushRateLimiter = rateLimit(buildRateLimitOptions('push', 20, 60_000));
+  const schedulerRateLimiter = rateLimit(buildRateLimitOptions('scheduler', 40, 60_000));
+  const badgeRateLimiter = rateLimit(buildRateLimitOptions('badge', 120, 60_000));
+  const publicFeedRateLimiter = rateLimit(buildRateLimitOptions('public-feed', 60, 60_000));
 
   // Restore previously synced background worker schedules from local snapshot
   loadWorkerSnapshot();
@@ -2313,7 +2326,7 @@ async function startServer() {
     }
   }
 
-  app.get('/api/badge', badgeLimiter, async (req, res) => {
+  app.get('/api/badge', badgeRateLimiter, async (req, res) => {
     const slug = typeof req.query.slug === 'string' && BADGE_SLUG_RE.test(req.query.slug.trim()) ? req.query.slug.trim() : '';
     const monitorId = typeof req.query.monitor === 'string' && BADGE_ID_RE.test(req.query.monitor.trim()) ? req.query.monitor.trim() : '';
     const style = normalizeBadgeStyle(typeof req.query.style === 'string' ? req.query.style : undefined);
@@ -2363,7 +2376,7 @@ async function startServer() {
   });
 
   // Real JSON & RSS feeds for the public demo status page
-  app.get('/api/status-feed/demo.json', publicFeedLimiter, (_req, res) => {
+  app.get('/api/status-feed/demo.json', publicFeedRateLimiter, (_req, res) => {
     const demo = buildDemoStatusPageData();
     res.json({
       page: demo.page,
@@ -2384,7 +2397,7 @@ async function startServer() {
     });
   });
 
-  app.get('/api/status-feed/demo.xml', publicFeedLimiter, (req, res) => {
+  app.get('/api/status-feed/demo.xml', publicFeedRateLimiter, (req, res) => {
     const demo = buildDemoStatusPageData();
     const baseOrigin = resolvePublicBaseUrl(req) || `http://localhost:${PORT}`;
     const xml = buildRssFeedXml({
@@ -2398,7 +2411,7 @@ async function startServer() {
   });
 
   // Real DNS-pinned HTTP(S) probe route with TLS cert inspection & optional body keyword assertion
-  app.post('/api/probe', enforceOriginAndJson(), requireAuth, probeLimiter, async (req: AuthRequest, res: Response) => {
+  app.post('/api/probe', probeRateLimiter, enforceOriginAndJson(), requireAuth, async (req: AuthRequest, res: Response) => {
     const parsed = probeSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Invalid probe configuration.', code: 'INVALID_INPUT' });
@@ -2420,7 +2433,7 @@ async function startServer() {
   });
 
   // Real Slack/Discord/Telegram/Generic webhook dispatcher
-  app.post('/api/webhook', enforceOriginAndJson(), requireAuth, webhookLimiter, async (req: AuthRequest, res: Response) => {
+  app.post('/api/webhook', webhookRateLimiter, enforceOriginAndJson(), requireAuth, async (req: AuthRequest, res: Response) => {
     const parsed = webhookSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Invalid webhook dispatch payload.', code: 'INVALID_INPUT' });
@@ -2447,7 +2460,7 @@ async function startServer() {
   });
 
   // Expo Push API forwarder
-  app.post('/api/push', enforceOriginAndJson(), requireAuth, pushLimiter, async (req: AuthRequest, res: Response) => {
+  app.post('/api/push', pushRateLimiter, enforceOriginAndJson(), requireAuth, async (req: AuthRequest, res: Response) => {
     const parsed = pushSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Invalid push notification payload.', code: 'INVALID_INPUT' });
@@ -2458,8 +2471,8 @@ async function startServer() {
   });
 
   // Live Heartbeat / Cron-Job Check-in Endpoint (unauthenticated, token-verified, rate-limited)
-  const heartbeatLimiter = createRateLimiter('heartbeat', 120, 60_000);
-  app.all('/api/heartbeat/:token', heartbeatLimiter, async (req: Request, res: Response) => {
+  const heartbeatRateLimiter = rateLimit(buildRateLimitOptions('heartbeat', 120, 60_000));
+  app.all('/api/heartbeat/:token', heartbeatRateLimiter, async (req: Request, res: Response) => {
     if (!checkAuthCooldown(req, res)) return;
     const rawToken = String(req.params.token ?? '').trim();
     if (!/^[a-zA-Z0-9_-]{12,64}$/.test(rawToken)) {
@@ -2568,7 +2581,7 @@ async function startServer() {
     apiState?: WorkerUserState;
     apiKeyId?: string;
   }
-  const apiV1Limiter = createRateLimiter('apiv1', 60, 60_000);
+  const apiV1RateLimiter = rateLimit(buildRateLimitOptions('apiv1', 60, 60_000));
   const requireApiKey = (req: ApiKeyRequest, res: Response, next: NextFunction): void => {
     if (!checkAuthCooldown(req, res)) return;
     const ip = getClientIp(req);
@@ -2656,7 +2669,7 @@ async function startServer() {
     };
   }
 
-  app.get('/api/v1/status', apiV1Limiter, requireApiKey, (req: ApiKeyRequest, res: Response) => {
+  app.get('/api/v1/status', apiV1RateLimiter, requireApiKey, (req: ApiKeyRequest, res: Response) => {
     const state = req.apiState!;
     const monitors = Array.from(state.monitors.values());
     const active = monitors.filter((m) => !m.isPaused);
@@ -2684,13 +2697,13 @@ async function startServer() {
     });
   });
 
-  app.get('/api/v1/monitors', apiV1Limiter, requireApiKey, (req: ApiKeyRequest, res: Response) => {
+  app.get('/api/v1/monitors', apiV1RateLimiter, requireApiKey, (req: ApiKeyRequest, res: Response) => {
     const state = req.apiState!;
     const monitors = Array.from(state.monitors.values()).map(redactMonitorForApi);
     res.json({ monitors, count: monitors.length });
   });
 
-  app.get('/api/v1/monitors/:id', apiV1Limiter, requireApiKey, (req: ApiKeyRequest, res: Response) => {
+  app.get('/api/v1/monitors/:id', apiV1RateLimiter, requireApiKey, (req: ApiKeyRequest, res: Response) => {
     const state = req.apiState!;
     const mon = state.monitors.get(String(req.params.id ?? ''));
     if (!mon) {
@@ -2700,7 +2713,7 @@ async function startServer() {
     res.json({ monitor: redactMonitorForApi(mon) });
   });
 
-  app.get('/api/v1/incidents', apiV1Limiter, requireApiKey, (req: ApiKeyRequest, res: Response) => {
+  app.get('/api/v1/incidents', apiV1RateLimiter, requireApiKey, (req: ApiKeyRequest, res: Response) => {
     const state = req.apiState!;
     const statusFilter = typeof req.query.status === 'string' ? req.query.status.toUpperCase() : '';
     const filtered = state.incidents.filter((i) =>
@@ -2712,7 +2725,7 @@ async function startServer() {
   });
 
   // Register/refresh authenticated user's monitors, channels, alert policy, API keys, and incidents in the server worker
-  app.post('/api/scheduler/sync', enforceOriginAndJson(), requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
+  app.post('/api/scheduler/sync', schedulerRateLimiter, enforceOriginAndJson(), requireAuth, (req: AuthRequest, res: Response) => {
     const uid = req.user!.uid;
     const parsed = schedulerSyncSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -2830,7 +2843,7 @@ async function startServer() {
   });
 
   // Drain queued background check events for reconciliation into Firestore
-  app.get('/api/scheduler/results', requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
+  app.get('/api/scheduler/results', schedulerRateLimiter, requireAuth, (req: AuthRequest, res: Response) => {
     const uid = req.user!.uid;
     const state = workerUsers.get(uid);
     if (!state) {
@@ -2852,7 +2865,7 @@ async function startServer() {
   });
 
   // Lightweight worker status endpoint
-  app.get('/api/scheduler/status', requireAuth, (req: AuthRequest, res: Response) => {
+  app.get('/api/scheduler/status', schedulerRateLimiter, requireAuth, (req: AuthRequest, res: Response) => {
     const uid = req.user!.uid;
     const state = workerUsers.get(uid);
     res.json({
@@ -2866,7 +2879,7 @@ async function startServer() {
   });
 
   // Explicitly remove deleted monitors from server worker memory
-  app.post('/api/scheduler/remove', enforceOriginAndJson(), requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
+  app.post('/api/scheduler/remove', schedulerRateLimiter, enforceOriginAndJson(), requireAuth, (req: AuthRequest, res: Response) => {
     const uid = req.user!.uid;
     const parsed = schedulerRemoveSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -2884,7 +2897,7 @@ async function startServer() {
   });
 
   // Purge all worker state (monitors, channels, maintenance windows, push token, events) for the signed-in user
-  app.post('/api/scheduler/clear', enforceOriginAndJson({ requireBody: false }), requireAuth, schedulerLimiter, (req: AuthRequest, res: Response) => {
+  app.post('/api/scheduler/clear', schedulerRateLimiter, enforceOriginAndJson({ requireBody: false }), requireAuth, (req: AuthRequest, res: Response) => {
     const uid = req.user!.uid;
     if (workerUsers.delete(uid)) {
       scheduleWorkerPersist();

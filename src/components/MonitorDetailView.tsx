@@ -46,7 +46,7 @@ interface MonitorDetailViewProps {
 
 function formatTimestamp(ts: unknown): string {
   if (!ts) return '—';
-  if (typeof ts === 'object' && ts !== null) {
+  if (typeof ts === 'object') {
     if ('toDate' in ts && typeof (ts as { toDate?: unknown }).toDate === 'function') {
       return (ts as { toDate: () => Date }).toDate().toLocaleTimeString([], {
         hour: '2-digit',

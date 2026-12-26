@@ -3,6 +3,10 @@
  */
 
 const HTTP_HEADER_NAME_RE = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+
+function hostMatchesDomain(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
 const EXPO_PUSH_TOKEN_RE = /^ExponentPushToken\[[A-Za-z0-9_-]+\]$/;
 
 export const BLOCKED_HEADERS = new Set([
@@ -159,7 +163,7 @@ export function validateWebhookUrlForType(
     if (parsed.protocol !== 'https:') {
       return 'Slack incoming webhook URLs must use https://.';
     }
-    if (host.includes('discord.com') || host.includes('discordapp.com')) {
+    if (hostMatchesDomain(host, 'discord.com') || hostMatchesDomain(host, 'discordapp.com')) {
       return 'That looks like a Discord webhook URL. Switch the channel type to Discord.';
     }
     if (host === 'api.telegram.org') {

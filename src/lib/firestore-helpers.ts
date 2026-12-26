@@ -62,7 +62,7 @@ export function toTimestampMs(val: unknown): number {
   if (!val) return 0;
   if (typeof val === 'number') return val;
   if (val instanceof Date) return val.getTime();
-  if (typeof val === 'object' && val !== null) {
+  if (typeof val === 'object') {
     if ('toMillis' in val && typeof (val as { toMillis?: unknown }).toMillis === 'function') {
       return (val as { toMillis: () => number }).toMillis();
     }
