@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug or unexpected behavior in PulseWatch
+about: Report a bug or unexpected behavior in ExoNox
 title: "[Bug]: "
 labels: bug
 assignees: ''

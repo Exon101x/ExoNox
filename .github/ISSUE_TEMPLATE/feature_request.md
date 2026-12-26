@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a new feature or improvement for PulseWatch
+about: Suggest a new feature or improvement for ExoNox
 title: "[Feature]: "
 labels: enhancement
 assignees: ''

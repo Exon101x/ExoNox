@@ -207,7 +207,7 @@ export function SettingsView({
       setDesktopEnabled(true);
       setDesktopNotifyEnabled(true);
       setDesktopNotice('Desktop notifications enabled.');
-      sendDesktopNotification('PulseWatch Alerts Active', 'You will receive notifications when critical outages open.');
+      sendDesktopNotification('ExoNox Alerts Active', 'You will receive notifications when critical outages open.');
     } else {
       setDesktopEnabled(false);
       setDesktopNotifyEnabled(false);

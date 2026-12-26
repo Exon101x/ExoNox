@@ -4,7 +4,7 @@ Ready-to-paste details for GitHub repository settings, directories, package regi
 
 ## GitHub Repository "About" Section
 
-- **Name**: `PulseWatch`
+- **Name**: `ExoNox`
 - **Short Description** (130 chars):
   > Calm API uptime monitoring with two-strike anti-flapping, p50/p95/p99 latency tracking, heartbeat check-ins, and public status pages.
 - **Website**: Set to your deployed `PUBLIC_SITE_URL` (e.g. `https://status.yourdomain.com`)
@@ -39,10 +39,10 @@ Repository defaults are also tracked in `.github/settings.yml`.
 > Open developer API uptime monitoring with two-strike anti-flapping, p50/p95/p99 latency tracking, webhook alerts, and public status pages.
 
 ### Medium (Launch Post / Directory Listing)
-> PulseWatch is a developer-friendly uptime monitoring console and public status page studio. Watch HTTP, TCP, DNS, and cron heartbeat endpoints, assert JSON response paths, track p50/p95/p99 latency and SSL expiration, suppress noise with two-strike anti-flapping and quiet hours, escalate real outages via Slack/Discord/Telegram/push, and share branded status pages with live SVG badges.
+> ExoNox is a developer-friendly uptime monitoring console and public status page studio. Watch HTTP, TCP, DNS, and cron heartbeat endpoints, assert JSON response paths, track p50/p95/p99 latency and SSL expiration, suppress noise with two-strike anti-flapping and quiet hours, escalate real outages via Slack/Discord/Telegram/push, and share branded status pages with live SVG badges.
 
 ### Long (Press / README Summary)
-> PulseWatch combines continuous server-side health checks with a calm, distraction-free workspace. Built on React 19, TypeScript, Tailwind CSS, Express, and Firebase Firestore, it supports multi-protocol probes (HTTP/HTTPS, TCP, DNS, and live heartbeat check-ins), prototype-safe JSON path assertions, slow-latency failure triggers, multi-step incident escalation with timezone-aware quiet hours, shared workspaces with role-based access control, a read-only REST API authenticated with SHA-256 hashed keys, and customizable embeddable status badges.
+> ExoNox combines continuous server-side health checks with a calm, distraction-free workspace. Built on React 19, TypeScript, Tailwind CSS, Express, and Firebase Firestore, it supports multi-protocol probes (HTTP/HTTPS, TCP, DNS, and live heartbeat check-ins), prototype-safe JSON path assertions, slow-latency failure triggers, multi-step incident escalation with timezone-aware quiet hours, shared workspaces with role-based access control, a read-only REST API authenticated with SHA-256 hashed keys, and customizable embeddable status badges.
 
 ## Key Capabilities & Categories
 

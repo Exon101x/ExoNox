@@ -179,7 +179,7 @@ export function MobileCompanionView({
               )}
               <span className="text-sm font-semibold text-white truncate">
                 {tab === 'monitors'
-                  ? 'PulseWatch'
+                  ? 'ExoNox'
                   : tab === 'incidents'
                     ? selectedIncident
                       ? 'Incident Detail'
@@ -472,7 +472,7 @@ export function MobileCompanionView({
           <h2 className="text-base font-semibold text-white">How push deep-linking works</h2>
           <ol className="space-y-3 text-sm text-[#94A3B8] leading-relaxed list-decimal list-inside">
             <li>Open any monitor and click <span className="text-white font-medium">Simulate failure</span> twice (or let two real probes fail).</li>
-            <li>On the second consecutive failure, PulseWatch opens an incident and dispatches a push alert.</li>
+            <li>On the second consecutive failure, ExoNox opens an incident and dispatches a push alert.</li>
             <li>Tap the alert in <span className="text-white font-medium">Alerts</span> or the top incident banner to jump straight to Incident Detail.</li>
             <li>Press the bottom-anchored <span className="text-white font-medium">Acknowledge Incident</span> button to record your acknowledgment in Firestore.</li>
           </ol>

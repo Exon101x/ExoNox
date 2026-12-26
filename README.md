@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./public/brand/pulsewatch-lockup-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./public/brand/pulsewatch-lockup-light.svg" />
-    <img alt="PulseWatch" src="./public/brand/pulsewatch-lockup-dark.svg" width="280" />
+    <img alt="ExoNox" src="./public/brand/pulsewatch-lockup-dark.svg" width="280" />
   </picture>
 </p>
 
@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img alt="PulseWatch — Calm API Uptime & Status Pages" src="./public/brand/pulsewatch-repo-banner.jpg" width="100%" />
+  <img alt="ExoNox — Calm API Uptime & Status Pages" src="./public/brand/pulsewatch-repo-banner.jpg" width="100%" />
 </p>
 
 <p align="center">
@@ -87,7 +87,7 @@ For Firebase Auth, Firestore setup, and environment variable details, see **[doc
 
 ## Deployment
 
-PulseWatch ships with production configs for multiple platforms and automated Firestore rule checks:
+ExoNox ships with production configs for multiple platforms and automated Firestore rule checks:
 
 | Target | Configuration | Guide |
 | --- | --- | --- |

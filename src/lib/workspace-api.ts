@@ -379,7 +379,7 @@ export async function retryWebhookDelivery(
       channelType: channel.channelType,
       webhookUrl: channel.webhookUrl,
       eventType: delivery.eventType,
-      monitorName: delivery.monitorName || 'PulseWatch Monitor',
+      monitorName: delivery.monitorName || 'ExoNox Monitor',
       monitorUrl,
       rootCauseCode: linkedIncident?.rootCauseCode || 'RETRY',
       rootCauseMessage: delivery.body.slice(0, 280),

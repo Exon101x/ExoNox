@@ -214,7 +214,7 @@ export function OnboardingWizard({
               <Activity className="w-4 h-4 text-[#3B82F6]" />
             </span>
             <span className="font-display font-bold text-base tracking-tight text-white">
-              PulseWatch
+              ExoNox
             </span>
           </div>
           <button
@@ -537,7 +537,7 @@ export function OnboardingWizard({
                     chType === 'DISCORD'
                       ? 'https://discord.com/api/webhooks/...'
                       : chType === 'GENERIC'
-                        ? 'https://api.example.com/webhooks/pulsewatch'
+                        ? 'https://api.example.com/webhooks/exonox'
                         : 'https://hooks.slack.com/services/...'
                   }
                   className="w-full ops-input rounded-lg px-3 py-2 text-sm font-mono"
@@ -622,7 +622,7 @@ export function OnboardingWizard({
                 className="mt-0.5 rounded border-[#334155] bg-[#07090D] text-[#2563EB]"
               />
               <span>
-                Show this status page in PulseWatch&apos;s public Showcase directory.
+                Show this status page in ExoNox&apos;s public Showcase directory.
                 <span className="block text-[#64748B] mt-0.5">
                   Optional. Only sanitized titles, overall status, and slugs appear—never target URLs or emails.
                 </span>

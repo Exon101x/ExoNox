@@ -131,7 +131,7 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
 
       {/* Interactive Two-Strike Verification Showcase */}
       <section id="verification" className="grid lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 relative rounded-2xl overflow-hidden border border-white/[0.1] bg-[#0B0E14] min-h-[260px]">
+        <div className="lg:col-span-5 relative rounded-2xl overflow-hidden border border-white/[0.1] bg-[#0B0E14] min-h-[260px] min-w-0">
           <img
             src={antiFlapArtwork}
             alt="Minimal matte obsidian architectural grid with two aligned glass verification planes"
@@ -145,12 +145,12 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
               Two consecutive failures before paging
             </h2>
             <p className="text-xs text-[#94A3B8] leading-relaxed">
-              Step through how PulseWatch separates transient blips from real outages.
+              Step through how ExoNox separates transient blips from real outages.
             </p>
           </div>
         </div>
 
-        <div className="lg:col-span-7 ops-panel rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-7 ops-panel rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-6 min-w-0">
           <div className="space-y-2.5">
             {STRIKE_STEPS.map((item) => {
               const selected = activeStrike === item.step;
@@ -201,7 +201,7 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
 
         <div className="grid lg:grid-cols-12 gap-5">
           {/* Large Primary Feature: Public Status Broadsheet */}
-          <div className="lg:col-span-7 ops-panel rounded-2xl overflow-hidden flex flex-col">
+          <div className="lg:col-span-7 ops-panel rounded-2xl overflow-hidden flex flex-col min-w-0">
             <div className="relative h-52 sm:h-60 bg-[#E2E8F0] overflow-hidden">
               <img
                 src={broadsheetArtwork}
@@ -244,7 +244,7 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
           </div>
 
           {/* Stacked Secondary Capabilities */}
-          <div className="lg:col-span-5 flex flex-col gap-5">
+          <div className="lg:col-span-5 flex flex-col gap-5 min-w-0">
             <div className="ops-panel rounded-2xl p-6 space-y-2 flex-1">
               <div className="flex items-center gap-2 text-[#60A5FA]">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
@@ -295,7 +295,7 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
 
       {/* Docs Callout + Status Lookup Split */}
       <section id="status-lookup" className="grid lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 ops-panel rounded-2xl p-7 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-7 ops-panel rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-1.5">
             <h2 className="font-display text-lg font-semibold text-white">Open a public status page</h2>
             <p className="text-sm text-[#94A3B8]">
@@ -327,7 +327,7 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
           )}
         </div>
 
-        <div className="lg:col-span-5 ops-panel rounded-2xl p-7 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-5 ops-panel rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-[#60A5FA]">
               <BookOpen className="w-4 h-4 shrink-0" />

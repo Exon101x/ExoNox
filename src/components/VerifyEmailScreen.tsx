@@ -65,7 +65,7 @@ export function VerifyEmailScreen({ user, onVerified, onSignOut }: VerifyEmailSc
             <Activity className="w-4 h-4 text-[#3B82F6]" />
           </span>
           <span className="font-display font-bold text-base tracking-tight text-white">
-            PulseWatch
+            ExoNox
           </span>
         </div>
 

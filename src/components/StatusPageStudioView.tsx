@@ -151,7 +151,7 @@ export function StatusPageStudioView({
     return sum / publicMonitors.length;
   }, [badgeMetric, selectedBadgeMonitor, publicMonitors]);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://pulsewatch.app';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://exonox.app';
   const normalizedCustomColor = useMemo(() => normalizeHexColor(badgeCustomColor), [badgeCustomColor]);
   const effectiveBadgeLabel = useMemo(
     () => sanitizeBadgeLabel(badgeLabel || (selectedBadgeMonitor ? selectedBadgeMonitor.name : 'API Status')),
@@ -517,9 +517,9 @@ export function StatusPageStudioView({
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-6 items-start">
+        <div className="grid lg:grid-cols-12 gap-6 items-start min-w-0">
           {/* Controls */}
-          <div className="lg:col-span-6 grid sm:grid-cols-2 gap-4">
+          <div className="lg:col-span-6 grid sm:grid-cols-2 gap-4 min-w-0">
             <div className="space-y-1.5">
               <label htmlFor="badge-scope" className="block text-xs font-medium text-[#CBD5E1]">
                 Target
@@ -718,7 +718,7 @@ export function StatusPageStudioView({
           </div>
 
           {/* Live Preview & Snippet Output */}
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-6 space-y-4 min-w-0">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-[#CBD5E1]">Live preview</span>
@@ -874,7 +874,7 @@ export function StatusPageStudioView({
                         formatTimestampInTz(toTimestampMs(sub.createdAt), timeZone),
                       ]),
                     );
-                    triggerTextDownload(`pulsewatch-subscribers-${profile.statusSlug}.csv`, csv, 'text/csv;charset=utf-8');
+                    triggerTextDownload(`exonox-subscribers-${profile.statusSlug}.csv`, csv, 'text/csv;charset=utf-8');
                   }}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border border-white/[0.12] hover:bg-[#141923] text-[#CBD5E1] rounded-lg transition-colors"
                 >

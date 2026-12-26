@@ -2,9 +2,9 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in PulseWatch, please report it privately instead of opening a public issue:
+If you discover a security vulnerability in ExoNox, please report it privately instead of opening a public issue:
 
-- **Email**: `support@pulsewatch.app`
+- **Email**: `support@exonox.app`
 - **Include**: Steps to reproduce, affected route/collection/component, impact assessment, and any suggested fix.
 
 We will acknowledge reports as quickly as possible and coordinate a fix before public disclosure.

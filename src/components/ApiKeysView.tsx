@@ -98,8 +98,8 @@ export function ApiKeysView({ apiKeys, timeZone, onCreateKey, onRevokeKey }: Api
               Dismiss
             </button>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <code className="flex-1 min-w-[200px] bg-[#07090D] border border-white/[0.1] rounded-lg px-3 py-2 text-xs font-mono text-white overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <code className="flex-1 min-w-0 w-full sm:w-auto bg-[#07090D] border border-white/[0.1] rounded-lg px-3 py-2 text-xs font-mono text-white overflow-x-auto max-w-full">
               {newPlaintext}
             </code>
             <button
@@ -149,7 +149,7 @@ export function ApiKeysView({ apiKeys, timeZone, onCreateKey, onRevokeKey }: Api
               <p className={`text-[11px] font-mono ${testResult.ok ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}>
                 GET /api/v1/status → HTTP {testResult.status || 'ERR'}
               </p>
-              <pre className="bg-[#07090D] border border-white/[0.08] rounded-lg p-3 text-[11px] font-mono text-[#CBD5E1] overflow-x-auto max-h-40">
+              <pre className="bg-[#07090D] border border-white/[0.08] rounded-lg p-3 text-[11px] font-mono text-[#CBD5E1] w-full max-w-full overflow-x-auto max-h-40">
                 {testResult.preview}
               </pre>
             </div>
@@ -263,9 +263,9 @@ export function ApiKeysView({ apiKeys, timeZone, onCreateKey, onRevokeKey }: Api
           ].map((ep) => {
             const cmd = `curl -sS -H "Authorization: Bearer pw_live_YOUR_KEY" "${window.location.origin}${ep.path}"`;
             return (
-              <div key={ep.id} className="space-y-1">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#CBD5E1] font-medium">{ep.label}</span>
+              <div key={ep.id} className="space-y-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 text-xs min-w-0">
+                  <span className="text-[#CBD5E1] font-medium min-w-0 truncate">{ep.label}</span>
                   <button
                     type="button"
                     onClick={async () => {
@@ -275,13 +275,13 @@ export function ApiKeysView({ apiKeys, timeZone, onCreateKey, onRevokeKey }: Api
                         setTimeout(() => setCopiedSnippet(null), 1800);
                       }
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] text-[#60A5FA] hover:text-[#93C5FD]"
+                    className="inline-flex items-center gap-1 text-[11px] text-[#60A5FA] hover:text-[#93C5FD] whitespace-nowrap shrink-0"
                   >
                     {copiedSnippet === ep.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                     {copiedSnippet === ep.id ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="bg-[#07090D] border border-white/[0.08] rounded-lg px-3 py-2 text-[11px] font-mono text-[#CBD5E1] overflow-x-auto">
+                <pre className="bg-[#07090D] border border-white/[0.08] rounded-lg px-3 py-2 text-[11px] font-mono text-[#CBD5E1] w-full max-w-full overflow-x-auto">
                   {cmd}
                 </pre>
               </div>

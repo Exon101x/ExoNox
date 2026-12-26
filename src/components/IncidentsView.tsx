@@ -214,10 +214,10 @@ export function IncidentsView({
           description="Monitored endpoints are calm and healthy. You can also test the alerting workflow with “Simulate failure” inside any monitor."
         />
       ) : (
-        <div className="grid lg:grid-cols-12 gap-6 items-start">
+        <div className="grid lg:grid-cols-12 gap-6 items-start min-w-0">
           <div
             key={filter}
-            className="lg:col-span-5 ops-panel rounded-xl divide-y divide-white/[0.06] overflow-hidden"
+            className="lg:col-span-5 ops-panel rounded-xl divide-y divide-white/[0.06] overflow-hidden min-w-0"
           >
             {filtered.slice(0, visibleCount).map((inc, idx) => {
               const selected = activeIncident?.id === inc.id;
@@ -290,7 +290,7 @@ export function IncidentsView({
           </div>
 
           {activeIncident && (
-            <div key={activeIncident.id} className="lg:col-span-7 ops-panel ops-panel-enter rounded-xl p-6 space-y-6">
+            <div key={activeIncident.id} className="lg:col-span-7 ops-panel ops-panel-enter rounded-xl p-5 sm:p-6 space-y-6 min-w-0 break-words">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
                 <div className="space-y-1.5 min-w-0">
                   <IncidentStatusText status={activeIncident.status} />

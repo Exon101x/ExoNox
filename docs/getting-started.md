@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide walks through running PulseWatch locally, verifying changes, and building for production.
+This guide walks through running ExoNox locally, verifying changes, and building for production.
 
 ## Prerequisites
 

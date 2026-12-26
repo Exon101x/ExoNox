@@ -21,7 +21,7 @@ const SLACK_SNIPPET = `{
 }`;
 
 const DISCORD_SNIPPET = `{
-  "username": "PulseWatch",
+  "username": "ExoNox",
   "embeds": [
     {
       "title": "DOWN: Checkout API",
@@ -74,13 +74,13 @@ function CodeBlock({ id, title, code }: { id: string; title: string; code: strin
   }
 
   return (
-    <div className="ops-panel rounded-xl overflow-hidden">
-      <div className="px-4 py-2.5 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-[#090C12]">
-        <span className="text-xs font-medium text-[#CBD5E1]">{title}</span>
+    <div className="ops-panel rounded-xl overflow-hidden w-full min-w-0 max-w-full">
+      <div className="px-4 py-2.5 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-[#090C12] min-w-0">
+        <span className="text-xs font-medium text-[#CBD5E1] min-w-0 truncate">{title}</span>
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-white transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-white transition-colors whitespace-nowrap shrink-0"
         >
           {copiedId === id ? (
             <>
@@ -95,8 +95,8 @@ function CodeBlock({ id, title, code }: { id: string; title: string; code: strin
           )}
         </button>
       </div>
-      <pre className="p-4 text-xs font-mono text-[#E2E8F0] overflow-x-auto leading-relaxed">
-        <code>{code}</code>
+      <pre className="p-4 text-xs font-mono text-[#E2E8F0] w-full max-w-full overflow-x-auto leading-relaxed">
+        <code className="block">{code}</code>
       </pre>
     </div>
   );
@@ -104,10 +104,10 @@ function CodeBlock({ id, title, code }: { id: string; title: string; code: strin
 
 export function DocsView({ onNavigate, onOpenDemo, isSignedIn = false }: DocsViewProps) {
   return (
-    <div className="max-w-6xl w-full mx-auto px-6 py-14 sm:py-16">
-      <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <div className="max-w-6xl w-full min-w-0 mx-auto px-4 sm:px-6 py-12 sm:py-16 overflow-x-clip">
+      <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start min-w-0">
         {/* Sticky Section Index */}
-        <aside className="lg:col-span-3 lg:sticky lg:top-24 space-y-5">
+        <aside className="lg:col-span-3 lg:sticky lg:top-24 space-y-5 min-w-0 w-full">
           <div className="space-y-1">
             <p className="text-xs font-medium text-[#60A5FA]">Documentation</p>
             <h1 className="font-display fluid-page-title font-bold text-white">Guides &amp; Setup</h1>
@@ -138,11 +138,11 @@ export function DocsView({ onNavigate, onOpenDemo, isSignedIn = false }: DocsVie
         </aside>
 
         {/* Reading Column */}
-        <div className="lg:col-span-9 space-y-14 max-w-3xl">
-          <section id="quickstart" className="space-y-4 scroll-mt-24">
+        <div className="lg:col-span-9 space-y-14 w-full max-w-3xl min-w-0">
+          <section id="quickstart" className="space-y-4 scroll-mt-24 min-w-0 break-words">
             <h2 className="font-display text-2xl font-bold text-white">01. Quickstart</h2>
             <p className="text-[15px] text-[#CBD5E1] leading-relaxed">
-              Every verified PulseWatch account receives a private, isolated workspace. Create your account with Google or email and password, complete the guided first-monitor wizard, and your server-side background checks begin immediately.
+              Every verified ExoNox account receives a private, isolated workspace. Create your account with Google or email and password, complete the guided first-monitor wizard, and your server-side background checks begin immediately.
             </p>
             <div className="ops-panel rounded-xl divide-y divide-white/[0.06] text-sm">
               <div className="p-4 flex items-start gap-4">
@@ -178,7 +178,7 @@ export function DocsView({ onNavigate, onOpenDemo, isSignedIn = false }: DocsVie
           <section id="anti-flapping" className="space-y-4 border-t border-white/[0.08] pt-12 scroll-mt-24">
             <h2 className="font-display text-2xl font-bold text-white">02. Two-strike anti-flapping</h2>
             <p className="text-[15px] text-[#CBD5E1] leading-relaxed">
-              Brief network hiccups should never wake an engineer. PulseWatch tracks consecutive failed checks per monitor:
+              Brief network hiccups should never wake an engineer. ExoNox tracks consecutive failed checks per monitor:
             </p>
             <ul className="space-y-2.5 text-sm text-[#94A3B8] leading-relaxed list-disc pl-5">
               <li>
@@ -204,63 +204,63 @@ export function DocsView({ onNavigate, onOpenDemo, isSignedIn = false }: DocsVie
               </p>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <h3 className="text-base font-semibold text-white">Slack</h3>
-              <p className="text-sm text-[#94A3B8] leading-relaxed">
-                Create an Incoming Webhook in your Slack workspace settings and paste the <span className="font-mono text-[#CBD5E1]">https://hooks.slack.com/services/...</span> URL into Alert Channels with type Slack.
+              <p className="text-sm text-[#94A3B8] leading-relaxed break-words">
+                Create an Incoming Webhook in your Slack workspace settings and paste the <span className="font-mono text-[#CBD5E1] break-all">https://hooks.slack.com/services/...</span> URL into Alert Channels with type Slack.
               </p>
               <CodeBlock id="slack" title="Slack payload format" code={SLACK_SNIPPET} />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <h3 className="text-base font-semibold text-white">Discord</h3>
-              <p className="text-sm text-[#94A3B8] leading-relaxed">
+              <p className="text-sm text-[#94A3B8] leading-relaxed break-words">
                 Open your Discord channel settings → Integrations → Webhooks → Copy Webhook URL, then add it under Alert Channels with type Discord.
               </p>
               <CodeBlock id="discord" title="Discord embed payload" code={DISCORD_SNIPPET} />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <h3 className="text-base font-semibold text-white">Telegram</h3>
-              <p className="text-sm text-[#94A3B8] leading-relaxed">
+              <p className="text-sm text-[#94A3B8] leading-relaxed break-words">
                 Create a bot via <span className="font-mono text-[#CBD5E1]">@BotFather</span>, add it to your group or direct chat, then select <span className="text-[#E2E8F0] font-medium">Telegram Bot</span> under Alert Channels and paste your <span className="text-[#E2E8F0] font-medium">Bot Token</span> and <span className="text-[#E2E8F0] font-medium">Chat ID</span>. Tokens are masked after saving.
               </p>
-              <CodeBlock id="telegram" title="Telegram sendMessage payload sent by PulseWatch" code={TELEGRAM_SNIPPET} />
+              <CodeBlock id="telegram" title="Telegram sendMessage payload sent by ExoNox" code={TELEGRAM_SNIPPET} />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <h3 className="text-base font-semibold text-white">Generic JSON webhook</h3>
-              <p className="text-sm text-[#94A3B8] leading-relaxed">
+              <p className="text-sm text-[#94A3B8] leading-relaxed break-words">
                 Send structured lifecycle events (<span className="font-mono text-[#CBD5E1]">OPENED</span>, <span className="font-mono text-[#CBD5E1]">RESOLVED</span>, <span className="font-mono text-[#CBD5E1]">ACKNOWLEDGED</span>, or <span className="font-mono text-[#CBD5E1]">TEST</span>) to any HTTPS receiver.
               </p>
               <CodeBlock id="generic" title="Generic JSON payload" code={GENERIC_SNIPPET} />
             </div>
           </section>
 
-          <section id="assertions" className="space-y-3 border-t border-white/[0.08] pt-12 scroll-mt-24">
+          <section id="assertions" className="space-y-3 border-t border-white/[0.08] pt-12 scroll-mt-24 min-w-0 break-words">
             <h2 className="font-display text-2xl font-bold text-white">04. TLS expiry &amp; body keyword checks</h2>
             <p className="text-[15px] text-[#CBD5E1] leading-relaxed">
-              For HTTPS targets, PulseWatch inspects the peer TLS certificate alongside each probe and surfaces warnings when fewer than 14 days remain or a certificate error occurs.
+              For HTTPS targets, ExoNox inspects the peer TLS certificate alongside each probe and surfaces warnings when fewer than 14 days remain or a certificate error occurs.
             </p>
             <p className="text-sm text-[#94A3B8] leading-relaxed">
-              Add an optional <span className="text-[#E2E8F0] font-medium">expected keyword</span> to verify that the response body contains critical text (such as <span className="font-mono text-[#CBD5E1]">&quot;status&quot;:&quot;ok&quot;</span>), catching soft failures that still return HTTP 200.
+              Add an optional <span className="text-[#E2E8F0] font-medium">expected keyword</span> to verify that the response body contains critical text (such as <span className="font-mono text-[#CBD5E1] break-all">&quot;status&quot;:&quot;ok&quot;</span>), catching soft failures that still return HTTP 200.
             </p>
           </section>
 
-          <section id="status-pages" className="space-y-3 border-t border-white/[0.08] pt-12 scroll-mt-24">
+          <section id="status-pages" className="space-y-3 border-t border-white/[0.08] pt-12 scroll-mt-24 min-w-0 break-words">
             <h2 className="font-display text-2xl font-bold text-white">05. Public status pages &amp; showcase</h2>
             <p className="text-[15px] text-[#CBD5E1] leading-relaxed">
-              Each workspace has a sanitized light-mode broadsheet served at <span className="font-mono text-[#E2E8F0]">/status/your-slug</span>. Only monitors marked public appear there, and private target URLs, custom request headers, account emails, and webhook destinations are never copied to the public document.
+              Each workspace has a sanitized light-mode broadsheet served at <span className="font-mono text-[#E2E8F0] break-all">/status/your-slug</span>. Only monitors marked public appear there, and private target URLs, custom request headers, account emails, and webhook destinations are never copied to the public document.
             </p>
             <p className="text-sm text-[#94A3B8] leading-relaxed">
               Status pages stay <span className="text-[#E2E8F0] font-medium">unlisted by default</span>. Enable &quot;Show in public showcase&quot; in onboarding or Settings whenever you want visitors to discover your page from the Showcase directory.
             </p>
           </section>
 
-          <section id="mobile-push" className="space-y-3 border-t border-white/[0.08] pt-12 scroll-mt-24">
+          <section id="mobile-push" className="space-y-3 border-t border-white/[0.08] pt-12 scroll-mt-24 min-w-0 break-words">
             <h2 className="font-display text-2xl font-bold text-white">06. Mobile push notifications</h2>
             <p className="text-[15px] text-[#CBD5E1] leading-relaxed">
-              Every incident alert records an instant preview inside the built-in Mobile Companion view with deep-link navigation to one-tap acknowledgment. To also deliver notifications to a physical device, paste a valid <span className="font-mono text-[#CBD5E1]">ExponentPushToken[...]</span> in Settings.
+              Every incident alert records an instant preview inside the built-in Mobile Companion view with deep-link navigation to one-tap acknowledgment. To also deliver notifications to a physical device, paste a valid <span className="font-mono text-[#CBD5E1] break-all">ExponentPushToken[...]</span> in Settings.
             </p>
           </section>
 

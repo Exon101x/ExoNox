@@ -23,7 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('PulseWatch UI ErrorBoundary caught:', error, info);
+    console.error('ExoNox UI ErrorBoundary caught:', error, info);
   }
 
   handleReset = () => {

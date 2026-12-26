@@ -144,7 +144,6 @@ import { AuthScreen } from './components/AuthScreen.tsx';
 import { VerifyEmailScreen } from './components/VerifyEmailScreen.tsx';
 import { ShowcaseView } from './components/ShowcaseView.tsx';
 import { DocsView } from './components/DocsView.tsx';
-import { BrandKitView } from './components/BrandKitView.tsx';
 import { SecurityLegalView } from './components/SecurityLegalView.tsx';
 import { OnboardingWizard } from './components/OnboardingWizard.tsx';
 import { MonitorStatusText, OverallStatusBannerLabel } from './components/StatusIndicator.tsx';
@@ -168,7 +167,6 @@ import { TeamView } from './components/TeamView.tsx';
 import { StatusPageStudioView } from './components/StatusPageStudioView.tsx';
 import { CommandPalette, KeyboardShortcutsModal } from './components/CommandPalette.tsx';
 import {
-  ChangelogView,
   ContactView,
   NotFoundView,
   PricingView,
@@ -188,10 +186,8 @@ function getInitialPublicRoute(): PublicRoute {
   if (p === '' || p === '/') return 'home';
   if (p === '/showcase') return 'showcase';
   if (p === '/pricing') return 'pricing';
-  if (p === '/changelog') return 'changelog';
   if (p === '/contact') return 'contact';
   if (p === '/docs') return 'docs';
-  if (p === '/brand') return 'brand';
   if (p === '/privacy') return 'privacy';
   if (p === '/terms') return 'terms';
   if (p === '/security') return 'security';
@@ -207,18 +203,16 @@ function routeToPath(route: PublicRoute): string {
   return `/${route}`;
 }
 
-type SignedInPublicPage = 'docs' | 'brand' | 'showcase' | 'security' | 'privacy' | 'terms' | 'pricing' | 'changelog' | 'contact';
+type SignedInPublicPage = 'docs' | 'showcase' | 'security' | 'privacy' | 'terms' | 'pricing' | 'contact';
 
 function toSignedInPublicPage(route: PublicRoute): SignedInPublicPage | null {
   if (
     route === 'docs' ||
-    route === 'brand' ||
     route === 'showcase' ||
     route === 'security' ||
     route === 'privacy' ||
     route === 'terms' ||
     route === 'pricing' ||
-    route === 'changelog' ||
     route === 'contact'
   ) {
     return route;
@@ -456,37 +450,33 @@ function PulseWatchApp() {
       signedInPublicPage === route || (!user && publicRoute === route);
 
     if (publicRouteSlug === 'demo') {
-      document.title = 'Live Demo Status Page — PulseWatch';
+      document.title = 'Live Demo Status Page — ExoNox';
     } else if (publicRouteSlug) {
-      document.title = `${publicRouteSlug} Status — PulseWatch`;
+      document.title = `${publicRouteSlug} Status — ExoNox`;
     } else if (isViewing('docs')) {
-      document.title = 'Docs & Webhook Guides — PulseWatch';
-    } else if (isViewing('brand')) {
-      document.title = 'Brand Kit & Logos — PulseWatch';
+      document.title = 'Docs & Webhook Guides — ExoNox';
     } else if (isViewing('showcase')) {
-      document.title = 'Public Status Showcase — PulseWatch';
+      document.title = 'Public Status Showcase — ExoNox';
     } else if (isViewing('pricing')) {
-      document.title = 'Pricing — PulseWatch';
-    } else if (isViewing('changelog')) {
-      document.title = 'Changelog — PulseWatch';
+      document.title = 'Pricing — ExoNox';
     } else if (isViewing('contact')) {
-      document.title = 'Contact Support — PulseWatch';
+      document.title = 'Contact Support — ExoNox';
     } else if (isViewing('privacy')) {
-      document.title = 'Privacy Policy — PulseWatch';
+      document.title = 'Privacy Policy — ExoNox';
     } else if (isViewing('terms')) {
-      document.title = 'Terms of Service — PulseWatch';
+      document.title = 'Terms of Service — ExoNox';
     } else if (isViewing('security')) {
-      document.title = 'Security & Architecture — PulseWatch';
+      document.title = 'Security & Architecture — ExoNox';
     } else if (!user && publicRoute === 'login') {
-      document.title = 'Sign in — PulseWatch';
+      document.title = 'Sign in — ExoNox';
     } else if (!user && publicRoute === 'signup') {
-      document.title = 'Create account — PulseWatch';
+      document.title = 'Create account — ExoNox';
     } else if (!user && publicRoute === 'reset-password') {
-      document.title = 'Reset password — PulseWatch';
+      document.title = 'Reset password — ExoNox';
     } else if (!user && publicRoute === 'not-found') {
-      document.title = 'Page Not Found — PulseWatch';
+      document.title = 'Page Not Found — ExoNox';
     } else {
-      document.title = 'PulseWatch — Calm API Uptime & Status Pages';
+      document.title = 'ExoNox — Calm API Uptime & Status Pages';
     }
   }, [publicRouteSlug, publicRoute, signedInPublicPage, user]);
 
@@ -681,7 +671,7 @@ function PulseWatchApp() {
           if (getDesktopNotifyEnabled()) {
             const first = freshOpens[0];
             sendDesktopNotification(
-              `PulseWatch DOWN: ${first.monitorName}`,
+              `ExoNox DOWN: ${first.monitorName}`,
               first.rootCauseMessage || 'Critical outage incident opened.',
             );
           }
@@ -999,7 +989,7 @@ function PulseWatchApp() {
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#07090D] flex items-center justify-center text-[#94A3B8] text-sm">
-        Loading PulseWatch...
+        Loading ExoNox...
       </div>
     );
   }
@@ -1024,8 +1014,6 @@ function PulseWatchApp() {
             onNavigate={navigatePublicRoute}
             onStartAuth={(mode) => navigatePublicRoute(mode)}
           />
-        ) : publicRoute === 'changelog' ? (
-          <ChangelogView />
         ) : publicRoute === 'contact' ? (
           <ContactView />
         ) : publicRoute === 'docs' ? (
@@ -1033,8 +1021,6 @@ function PulseWatchApp() {
             onNavigate={navigatePublicRoute}
             onOpenDemo={() => navigateToStatusSlug('demo')}
           />
-        ) : publicRoute === 'brand' ? (
-          <BrandKitView />
         ) : isLegal ? (
           <SecurityLegalView
             initialTab={publicRoute}
@@ -1149,8 +1135,6 @@ function PulseWatchApp() {
             onNavigate={() => closeSignedInPublicPage()}
             onOpenDemo={() => navigateToStatusSlug('demo')}
           />
-        ) : signedInPublicPage === 'brand' ? (
-          <BrandKitView />
         ) : signedInPublicPage === 'pricing' ? (
           <PricingView
             onNavigate={(r) => {
@@ -1160,8 +1144,6 @@ function PulseWatchApp() {
             }}
             onStartAuth={() => closeSignedInPublicPage()}
           />
-        ) : signedInPublicPage === 'changelog' ? (
-          <ChangelogView />
         ) : signedInPublicPage === 'contact' ? (
           <ContactView />
         ) : isLegalOverlay ? (
@@ -1409,7 +1391,7 @@ function PulseWatchApp() {
         m.isPublic ? 'true' : 'false',
       ]),
     );
-    triggerTextDownload('pulsewatch-monitors.csv', csv, 'text/csv;charset=utf-8');
+    triggerTextDownload('exonox-monitors.csv', csv, 'text/csv;charset=utf-8');
   }
 
   function handleExportWorkspaceJson() {
@@ -1430,7 +1412,7 @@ function PulseWatchApp() {
       incidents,
       maintenanceWindows,
     };
-    triggerTextDownload('pulsewatch-workspace.json', JSON.stringify(payload, null, 2), 'application/json');
+    triggerTextDownload('exonox-workspace.json', JSON.stringify(payload, null, 2), 'application/json');
   }
 
   async function handleImportMonitorsSubmit() {
@@ -1528,7 +1510,7 @@ function PulseWatchApp() {
             <Activity className="w-4 h-4 text-[#3B82F6]" />
           </span>
           <span className="font-display font-bold text-base tracking-tight text-white whitespace-nowrap">
-            PulseWatch
+            ExoNox
           </span>
         </div>
 
@@ -1641,7 +1623,7 @@ function PulseWatchApp() {
                 <span className="w-7 h-7 rounded-lg bg-[#141923] border border-white/[0.1] flex items-center justify-center shrink-0">
                   <Activity className="w-4 h-4 text-[#3B82F6]" />
                 </span>
-                PulseWatch
+                ExoNox
               </span>
               <button
                 type="button"

@@ -1,6 +1,6 @@
 # Database & Security Rules
 
-PulseWatch uses Cloud Firestore for persistent workspace state, public status projections, and multi-user RBAC.
+ExoNox uses Cloud Firestore for persistent workspace state, public status projections, and multi-user RBAC.
 
 ## Named Database
 

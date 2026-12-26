@@ -1,4 +1,4 @@
-# PulseWatch Security Specification
+# ExoNox Security Specification
 
 ## Data Invariants
 1. Private user profile (`users/{userId}`) containing PII (`email`, `expoPushToken`) is strictly readable and writable only by the owning verified Firebase user (`uid == request.auth.uid`).

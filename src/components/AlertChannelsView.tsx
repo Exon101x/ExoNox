@@ -330,8 +330,8 @@ export function AlertChannelsView({
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <form ref={formRef} onSubmit={handleSubmit} noValidate className="lg:col-span-5 ops-panel rounded-xl p-5 space-y-4">
+      <div className="grid lg:grid-cols-12 gap-6 items-start min-w-0">
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="lg:col-span-5 ops-panel rounded-xl p-5 space-y-4 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-white">
               {editingChannel ? `Edit ${editingChannel.name}` : 'Add alert channel'}
@@ -448,7 +448,7 @@ export function AlertChannelsView({
                   channelType === 'DISCORD'
                     ? 'https://discord.com/api/webhooks/...'
                     : channelType === 'GENERIC'
-                      ? 'https://api.example.com/webhooks/pulsewatch'
+                      ? 'https://api.example.com/webhooks/exonox'
                       : 'https://hooks.slack.com/services/...'
                 }
                 className="w-full ops-input rounded-lg px-3 py-2 text-sm font-mono"
@@ -474,7 +474,7 @@ export function AlertChannelsView({
           </button>
         </form>
 
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-6 min-w-0">
           <div className="ops-panel rounded-xl overflow-hidden">
             <div className="px-5 py-4 border-b border-white/[0.08]">
               <h2 className="text-sm font-semibold text-white">Configured destinations</h2>

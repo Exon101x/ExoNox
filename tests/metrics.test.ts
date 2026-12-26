@@ -232,4 +232,4 @@ assert.deepEqual(
 );
 assert.equal(normalizeTags(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']).length, 8);
 
-console.log('All PulseWatch metric, anti-flapping, and safety unit tests passed.');
+console.log('All ExoNox metric, anti-flapping, and safety unit tests passed.');

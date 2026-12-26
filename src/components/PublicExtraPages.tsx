@@ -55,8 +55,8 @@ export function PricingView({ onNavigate, onStartAuth }: PublicPageNavProps) {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-16 space-y-12">
-      <div className="max-w-2xl space-y-3">
+    <div className="max-w-6xl w-full min-w-0 mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12 overflow-x-clip">
+      <div className="max-w-2xl space-y-3 min-w-0">
         <h1 className="font-display fluid-page-title font-bold text-white">Simple, predictable pricing</h1>
         <p className="text-base text-[#94A3B8]">
           Start monitoring immediately with no credit card required. Upgrade only as your endpoint fleet scales.
@@ -145,23 +145,23 @@ export function ChangelogView() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-16 space-y-10">
-      <div className="space-y-2">
+    <div className="max-w-4xl w-full min-w-0 mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10 overflow-x-clip">
+      <div className="space-y-2 min-w-0">
         <h1 className="font-display fluid-page-title font-bold text-white">Changelog</h1>
         <p className="text-base text-[#94A3B8]">
-          Product releases and platform improvements across PulseWatch.
+          Product releases and platform improvements across ExoNox.
         </p>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         {releases.map((rel) => (
-          <article key={rel.version} className="ops-panel rounded-2xl p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs font-semibold text-[#60A5FA]">{rel.version}</span>
-                <h2 className="font-display text-lg font-semibold text-white">{rel.title}</h2>
+          <article key={rel.version} className="ops-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0 break-words">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3 min-w-0">
+              <div className="flex flex-wrap items-center gap-3 min-w-0">
+                <span className="font-mono text-xs font-semibold text-[#60A5FA] shrink-0">{rel.version}</span>
+                <h2 className="font-display text-lg font-semibold text-white min-w-0 break-words">{rel.title}</h2>
               </div>
-              <span className="text-xs font-mono text-[#64748B]">{rel.date}</span>
+              <span className="text-xs font-mono text-[#64748B] shrink-0">{rel.date}</span>
             </div>
             <ul className="space-y-2 text-sm text-[#CBD5E1] list-disc pl-5">
               {rel.items.map((item) => (
@@ -183,7 +183,7 @@ export function ContactView() {
   const [prepared, setPrepared] = useState(false);
   const [error, setError] = useState('');
 
-  const supportEmail = 'support@pulsewatch.app';
+  const supportEmail = 'support@exonox.app';
 
   async function handleCopyEmail() {
     setError('');
@@ -207,24 +207,24 @@ export function ContactView() {
     setPrepared(true);
   }
 
-  const mailtoHref = `mailto:${supportEmail}?subject=${encodeURIComponent(`PulseWatch inquiry from ${name.trim()}`)}&body=${encodeURIComponent(`${message.trim()}\n\nReply to: ${email.trim()}`)}`;
+  const mailtoHref = `mailto:${supportEmail}?subject=${encodeURIComponent(`ExoNox inquiry from ${name.trim()}`)}&body=${encodeURIComponent(`${message.trim()}\n\nReply to: ${email.trim()}`)}`;
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-16 space-y-10">
-      <div className="space-y-2">
+    <div className="max-w-4xl w-full min-w-0 mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10 overflow-x-clip">
+      <div className="space-y-2 min-w-0">
         <h1 className="font-display fluid-page-title font-bold text-white">Contact Support</h1>
         <p className="text-base text-[#94A3B8]">
           Reach out directly for team onboarding, SLA questions, or security disclosures.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-12 gap-6 items-start">
-        <div className="md:col-span-5 ops-panel rounded-2xl p-6 space-y-4">
+      <div className="grid md:grid-cols-12 gap-6 items-start min-w-0">
+        <div className="md:col-span-5 ops-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0 break-words">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Mail className="w-4 h-4 text-[#60A5FA]" />
             Direct email
           </div>
-          <p className="font-mono text-sm text-[#E2E8F0]">{supportEmail}</p>
+          <p className="font-mono text-sm text-[#E2E8F0] break-all">{supportEmail}</p>
           <button
             type="button"
             onClick={() => void handleCopyEmail()}
@@ -238,7 +238,7 @@ export function ContactView() {
           </p>
         </div>
 
-        <form onSubmit={handlePrepare} noValidate className="md:col-span-7 ops-panel rounded-2xl p-6 space-y-4">
+        <form onSubmit={handlePrepare} noValidate className="md:col-span-7 ops-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
           <h2 className="text-sm font-semibold text-white">Draft an inquiry</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">

@@ -72,7 +72,7 @@ export function AuditLogsView({
           entry.details,
         ]),
       );
-      triggerTextDownload('pulsewatch-audit-log.csv', csv, 'text/csv;charset=utf-8');
+      triggerTextDownload('exonox-audit-log.csv', csv, 'text/csv;charset=utf-8');
     } else {
       const csv = serializeCsv(
         ['Time', 'Monitor', 'Type', 'Result', 'Code', 'Latency (ms)', 'Error'],
@@ -86,7 +86,7 @@ export function AuditLogsView({
           r.err || 'OK',
         ]),
       );
-      triggerTextDownload('pulsewatch-check-history.csv', csv, 'text/csv;charset=utf-8');
+      triggerTextDownload('exonox-check-history.csv', csv, 'text/csv;charset=utf-8');
     }
   }
 

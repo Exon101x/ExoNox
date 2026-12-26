@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ArrowLeft, Menu, X } from 'lucide-react';
 import type { PublicRoute } from '../types/pulsewatch.ts';
 
-export const PUBLIC_CONTACT_EMAIL = 'support@pulsewatch.app';
+export const PUBLIC_CONTACT_EMAIL = 'support@exonox.app';
 
 interface PublicShellProps {
   activeRoute: PublicRoute;
@@ -82,11 +82,11 @@ export function PublicShell({
           >
             <img
               src="/brand/favicon.svg"
-              alt="PulseWatch"
+              alt="ExoNox"
               referrerPolicy="no-referrer"
               className="w-7 h-7 rounded-lg shrink-0"
             />
-            PulseWatch
+            ExoNox
           </button>
 
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7 h-full text-sm">
@@ -220,12 +220,12 @@ export function PublicShell({
             <div className="flex items-center gap-2.5 min-w-0">
               <img
                 src="/brand/favicon.svg"
-                alt="PulseWatch"
+                alt="ExoNox"
                 referrerPolicy="no-referrer"
                 className="w-6 h-6 rounded-md shrink-0"
               />
               <span className="font-display font-semibold text-sm text-white whitespace-nowrap">
-                PulseWatch
+                ExoNox
               </span>
               <span className="hidden lg:inline text-xs text-[#64748B] truncate">
                 · Calm API uptime &amp; status pages
@@ -252,13 +252,6 @@ export function PublicShell({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('changelog')}
-                className="hover:text-white transition-colors whitespace-nowrap"
-              >
-                Changelog
-              </button>
-              <button
-                type="button"
                 onClick={onOpenDemo}
                 className="hover:text-white transition-colors whitespace-nowrap"
               >
@@ -270,13 +263,6 @@ export function PublicShell({
                 className="hover:text-white transition-colors whitespace-nowrap"
               >
                 Docs
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('brand')}
-                className="hover:text-white transition-colors whitespace-nowrap"
-              >
-                Brand Kit
               </button>
               <button
                 type="button"
@@ -312,7 +298,7 @@ export function PublicShell({
           {/* Line 2: Copyright + Contact Email + Product Note */}
           <div className="pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#64748B]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>© 2026 PulseWatch</span>
+              <span>© 2026 ExoNox</span>
               <span aria-hidden="true">·</span>
               <a
                 href={`mailto:${PUBLIC_CONTACT_EMAIL}`}
