@@ -1,0 +1,6 @@
+{
+  "name": "PulseWatch",
+  "description": "Unified API uptime monitoring, latency percentile tracking, public status pages, and incident alerting with a mobile companion view.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

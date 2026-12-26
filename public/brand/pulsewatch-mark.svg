@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="pw-mark-bg" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131A26"/>
+      <stop offset="100%" stop-color="#07090D"/>
+    </linearGradient>
+    <linearGradient id="pw-mark-border" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#22C55E" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="pw-mark-pulse" x1="96" y1="256" x2="416" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="48%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+    <radialGradient id="pw-mark-glow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#07090D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#pw-mark-bg)" stroke="url(#pw-mark-border)" stroke-width="6"/>
+  <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#pw-mark-glow)"/>
+  <path d="M168 132H344C361.673 132 376 146.327 376 164V268C376 337.946 318.234 388.786 256 410C193.766 388.786 136 337.946 136 268V164C136 146.327 150.327 132 168 132Z" fill="#0B1018" stroke="#1E293B" stroke-width="10"/>
+  <path d="M108 264H178L209 322L254 176L299 306L327 264H404" stroke="url(#pw-mark-pulse)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="404" cy="264" r="14" fill="#22C55E"/>
+</svg>
