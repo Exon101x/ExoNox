@@ -192,7 +192,7 @@ export function MonitorDetailView({
             Back to monitors
           </button>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-2xl font-bold text-white truncate">{monitor.name}</h1>
+            <h1 className="font-display fluid-page-title font-bold text-white break-words min-w-0">{monitor.name}</h1>
             <MonitorStatusText status={monitor.currentStatus} consecutiveFailures={monitor.consecutiveFailures} />
             {inMaintenance && (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#60A5FA]">
@@ -566,7 +566,35 @@ export function MonitorDetailView({
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            {/* Mobile health check event cards */}
+            <div className="md:hidden divide-y divide-white/[0.06]">
+              {checks.map((chk) => (
+                <div key={chk.id} className="p-4 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="font-mono text-[11px] tabular-nums text-[#94A3B8]">
+                      {formatTimestamp(chk.checkedAt)}
+                    </span>
+                    <span
+                      className={`shrink-0 font-mono text-[11px] font-semibold ${
+                        chk.isUp ? 'text-[#4ADE80]' : 'text-[#F87171]'
+                      }`}
+                    >
+                      {chk.isUp ? 'Pass' : 'Fail'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] tabular-nums text-[#CBD5E1]">
+                    <span>HTTP: {chk.statusCode || '—'}</span>
+                    <span>Latency: {chk.responseTimeMs ? `${chk.responseTimeMs} ms` : '—'}</span>
+                  </div>
+                  <p className="font-mono text-[11px] text-[#64748B] break-anywhere">
+                    {chk.errorMessage || 'OK'}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop probe log table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] text-[11px] font-medium text-[#64748B]">

@@ -2,6 +2,28 @@
   "name": "pulsewatch",
   "private": true,
   "version": "1.0.0",
+  "description": "Calm API uptime monitoring, p50/p95/p99 latency percentiles, heartbeat cron check-ins, incident escalation, and public status pages.",
+  "keywords": [
+    "uptime-monitoring",
+    "status-page",
+    "api-monitoring",
+    "incident-management",
+    "heartbeat",
+    "cron-monitoring",
+    "latency-tracking",
+    "webhooks",
+    "firebase",
+    "firestore",
+    "react",
+    "typescript",
+    "express",
+    "tailwindcss"
+  ],
+  "author": "PulseWatch",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

@@ -3,6 +3,7 @@ import { CalendarClock, Plus, Trash2, Pencil, StopCircle } from 'lucide-react';
 import type { MaintenanceRecurrence, MaintenanceWindow, Monitor } from '../types/pulsewatch.ts';
 import { isWindowActiveAt } from '../lib/metrics.ts';
 import { formatUserError } from '../lib/firebase.ts';
+import { PulseBot } from './PulseBot.tsx';
 
 interface MaintenanceViewProps {
   windows: MaintenanceWindow[];
@@ -275,7 +276,7 @@ export function MaintenanceView({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-white">Maintenance Windows</h1>
+        <h1 className="font-display fluid-page-title font-bold text-white">Maintenance Windows</h1>
         <p className="text-sm text-[#94A3B8] mt-1">
           Suppress incident alerts during planned deployments with optional weekly or monthly recurrence.
         </p>
@@ -449,8 +450,10 @@ export function MaintenanceView({
       </form>
 
       {windows.length === 0 ? (
-        <div className="ops-panel rounded-xl p-10 text-center text-xs text-[#64748B]">
-          No maintenance windows scheduled yet.
+        <div className="ops-panel ops-panel-enter rounded-xl p-10 text-center space-y-2.5 flex flex-col items-center">
+          <PulseBot mood="sleeping" size="md" label="PulseBot — No scheduled maintenance" />
+          <p className="text-sm font-medium text-white">Quiet schedule</p>
+          <p className="text-xs text-[#64748B]">No maintenance windows scheduled yet.</p>
         </div>
       ) : (
         <div className="space-y-6">

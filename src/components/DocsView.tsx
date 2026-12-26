@@ -110,7 +110,7 @@ export function DocsView({ onNavigate, onOpenDemo, isSignedIn = false }: DocsVie
         <aside className="lg:col-span-3 lg:sticky lg:top-24 space-y-5">
           <div className="space-y-1">
             <p className="text-xs font-medium text-[#60A5FA]">Documentation</p>
-            <h1 className="font-display text-2xl font-bold text-white">Guides &amp; Setup</h1>
+            <h1 className="font-display fluid-page-title font-bold text-white">Guides &amp; Setup</h1>
           </div>
           <nav className="flex flex-row lg:flex-col flex-wrap gap-1.5 text-sm">
             {DOC_SECTIONS.map((s) => (

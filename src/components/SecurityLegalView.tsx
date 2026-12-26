@@ -33,7 +33,7 @@ export function SecurityLegalView({
     <div className="max-w-4xl w-full mx-auto px-6 py-14 sm:py-16 space-y-10">
       <div className="space-y-3">
         <p className="text-xs font-medium text-[#60A5FA]">Trust &amp; Governance</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white [text-wrap:balance]">
+        <h1 className="font-display fluid-page-title font-bold text-white">
           Security, Privacy &amp; Terms
         </h1>
         <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl leading-relaxed">

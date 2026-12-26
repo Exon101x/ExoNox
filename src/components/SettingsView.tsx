@@ -257,7 +257,7 @@ export function SettingsView({
     <div className="space-y-6 max-w-2xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white">Settings</h1>
+          <h1 className="font-display fluid-page-title font-bold text-white">Settings</h1>
           <p className="text-sm text-[#94A3B8] mt-1">
             Configure your public status page identity, preferences, alerts, and account security.
           </p>

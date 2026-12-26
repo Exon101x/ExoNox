@@ -106,8 +106,8 @@ export function ReportsView({ monitors }: ReportsViewProps) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-white">SLA & Uptime Reports</h1>
+        <div className="min-w-0">
+          <h1 className="font-display fluid-page-title font-bold text-white">SLA &amp; Uptime Reports</h1>
           <p className="text-sm text-[#94A3B8] mt-1">
             Track error budgets, compliance status, and latency percentiles across your fleet.
           </p>
@@ -179,7 +179,7 @@ export function ReportsView({ monitors }: ReportsViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-px bg-white/[0.08] border border-white/[0.1] rounded-xl overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.08] border border-white/[0.1] rounded-xl overflow-hidden">
         <div className="bg-[#0E1219] p-4 space-y-1">
           <span className="text-xs text-[#64748B]">Average uptime ({range})</span>
           <p className="text-2xl font-mono font-semibold tabular-nums text-white">{summary.avgUptime.toFixed(2)}%</p>
@@ -202,52 +202,109 @@ export function ReportsView({ monitors }: ReportsViewProps) {
             Add monitors to generate SLA uptime reports.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-white/[0.08] text-[11px] font-medium text-[#64748B]">
-                  <th className="px-5 py-3">Monitor</th>
-                  <th className="px-4 py-3 text-right">Uptime</th>
-                  <th className="px-4 py-3">SLA Status</th>
-                  <th className="px-4 py-3 text-right">Allowed Downtime</th>
-                  <th className="px-4 py-3 text-right">Budget Remaining</th>
-                  <th className="px-4 py-3 text-right">p50 / p95</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06] text-xs">
-                {rows.map(({ monitor, actual, budget, lat }) => (
-                  <tr key={monitor.id} className="hover:bg-[#141923]/60 transition-colors">
-                    <td className="px-5 py-3">
-                      <p className="font-semibold text-white">{monitor.name}</p>
-                      <p className="text-[11px] font-mono text-[#64748B]">
+          <>
+            {/* Mobile stacked SLA cards */}
+            <div className="md:hidden divide-y divide-white/[0.06]">
+              {rows.map(({ monitor, actual, budget, lat }) => (
+                <div key={monitor.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-white break-words">{monitor.name}</p>
+                      <p className="text-[11px] font-mono text-[#64748B] mt-0.5 break-words">
                         {monitor.checkType ?? 'HTTP'}
                         {monitor.componentGroup ? ` · ${monitor.componentGroup}` : ''}
                       </p>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-white font-semibold">
-                      {actual.toFixed(2)}%
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`font-mono text-[11px] font-semibold ${budget.compliant ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}>
-                        {budget.compliant ? 'COMPLIANT' : 'BREACHED'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#94A3B8]">
-                      {formatDuration(budget.allowedDowntimeSeconds)}
-                    </td>
-                    <td className={`px-4 py-3 text-right font-mono tabular-nums ${budget.remainingSeconds >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}>
-                      {budget.remainingSeconds >= 0
-                        ? formatDuration(budget.remainingSeconds)
-                        : `-${formatDuration(Math.abs(budget.remainingSeconds))}`}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#94A3B8]">
-                      {lat.p50 ? `${lat.p50} / ${lat.p95} ms` : '—'}
-                    </td>
+                    </div>
+                    <span
+                      className={`shrink-0 font-mono text-[11px] font-semibold ${
+                        budget.compliant ? 'text-[#4ADE80]' : 'text-[#F87171]'
+                      }`}
+                    >
+                      {budget.compliant ? 'COMPLIANT' : 'BREACHED'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-white/[0.06]">
+                    <div>
+                      <p className="text-[11px] text-[#64748B]">Uptime</p>
+                      <p className="font-mono tabular-nums font-semibold text-white mt-0.5">{actual.toFixed(2)}%</p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[#64748B]">p50 / p95</p>
+                      <p className="font-mono tabular-nums text-[#CBD5E1] mt-0.5">
+                        {lat.p50 ? `${lat.p50} / ${lat.p95} ms` : '—'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[#64748B]">Allowed downtime</p>
+                      <p className="font-mono tabular-nums text-[#CBD5E1] mt-0.5">
+                        {formatDuration(budget.allowedDowntimeSeconds)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[#64748B]">Budget remaining</p>
+                      <p
+                        className={`font-mono tabular-nums mt-0.5 ${
+                          budget.remainingSeconds >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'
+                        }`}
+                      >
+                        {budget.remainingSeconds >= 0
+                          ? formatDuration(budget.remainingSeconds)
+                          : `-${formatDuration(Math.abs(budget.remainingSeconds))}`}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop comparison table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/[0.08] text-[11px] font-medium text-[#64748B]">
+                    <th className="px-5 py-3">Monitor</th>
+                    <th className="px-4 py-3 text-right">Uptime</th>
+                    <th className="px-4 py-3">SLA Status</th>
+                    <th className="px-4 py-3 text-right">Allowed Downtime</th>
+                    <th className="px-4 py-3 text-right">Budget Remaining</th>
+                    <th className="px-4 py-3 text-right">p50 / p95</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06] text-xs">
+                  {rows.map(({ monitor, actual, budget, lat }) => (
+                    <tr key={monitor.id} className="hover:bg-[#141923]/60 transition-colors">
+                      <td className="px-5 py-3">
+                        <p className="font-semibold text-white">{monitor.name}</p>
+                        <p className="text-[11px] font-mono text-[#64748B]">
+                          {monitor.checkType ?? 'HTTP'}
+                          {monitor.componentGroup ? ` · ${monitor.componentGroup}` : ''}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-white font-semibold">
+                        {actual.toFixed(2)}%
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`font-mono text-[11px] font-semibold ${budget.compliant ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}>
+                          {budget.compliant ? 'COMPLIANT' : 'BREACHED'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#94A3B8]">
+                        {formatDuration(budget.allowedDowntimeSeconds)}
+                      </td>
+                      <td className={`px-4 py-3 text-right font-mono tabular-nums ${budget.remainingSeconds >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}>
+                        {budget.remainingSeconds >= 0
+                          ? formatDuration(budget.remainingSeconds)
+                          : `-${formatDuration(Math.abs(budget.remainingSeconds))}`}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#94A3B8]">
+                        {lat.p50 ? `${lat.p50} / ${lat.p95} ms` : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

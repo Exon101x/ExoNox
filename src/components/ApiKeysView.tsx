@@ -5,6 +5,7 @@ import { copyToClipboard } from '../lib/clipboard.ts';
 import { formatUserError } from '../lib/firebase.ts';
 import { toTimestampMs } from '../lib/firestore-helpers.ts';
 import type { ApiKeyRecord } from '../types/pulsewatch.ts';
+import { PulseBot } from './PulseBot.tsx';
 
 interface ApiKeysViewProps {
   apiKeys: ApiKeyRecord[];
@@ -74,7 +75,7 @@ export function ApiKeysView({ apiKeys, timeZone, onCreateKey, onRevokeKey }: Api
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-white">API Keys</h1>
+        <h1 className="font-display fluid-page-title font-bold text-white">API Keys</h1>
         <p className="text-sm text-[#94A3B8] mt-1">
           Generate hashed personal access tokens for automation scripts. Only the SHA-256 hash is stored in Firestore.
         </p>
@@ -192,8 +193,8 @@ export function ApiKeysView({ apiKeys, timeZone, onCreateKey, onRevokeKey }: Api
           <h2 className="text-sm font-semibold text-white">Active tokens ({apiKeys.length})</h2>
         </div>
         {apiKeys.length === 0 ? (
-          <div className="p-8 text-center">
-            <KeyRound className="w-5 h-5 text-[#64748B] mx-auto mb-2" />
+          <div className="p-8 text-center flex flex-col items-center gap-2">
+            <PulseBot mood="calm" size="md" trackCursor label="PulseBot — Ready for your first API key" />
             <p className="text-xs text-[#64748B]">No API keys generated yet.</p>
           </div>
         ) : (

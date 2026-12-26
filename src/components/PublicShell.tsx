@@ -67,7 +67,7 @@ export function PublicShell({
     <div className="min-h-screen bg-[#07090D] ops-ambient-glow text-[#F8FAFC] flex flex-col">
       {/* Clean Single-Row Sticky Header */}
       <header className="sticky top-0 z-30 bg-[#07090D]/90 backdrop-blur-md border-b border-white/[0.08]">
-        <div className="max-w-6xl w-full mx-auto px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-8">
           <button
             type="button"
             onClick={() => {
@@ -158,7 +158,7 @@ export function PublicShell({
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              className="md:hidden p-2 -mr-2 text-[#94A3B8] hover:text-white rounded-lg"
+              className="md:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center -mr-1.5 text-[#94A3B8] hover:text-white rounded-lg"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
             >
@@ -169,14 +169,14 @@ export function PublicShell({
 
         {/* Mobile Drawer */}
         {menuOpen && (
-          <div className="md:hidden border-t border-white/[0.08] bg-[#090C12] px-6 py-3 flex flex-col gap-1">
+          <div className="md:hidden border-t border-white/[0.08] bg-[#090C12] px-4 sm:px-6 py-3 max-h-[calc(100dvh-4rem)] overflow-y-auto flex flex-col gap-1">
             {navLinks.map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => handleNavClick(item)}
-                className={`text-left py-2.5 text-sm transition-colors ${
-                  item.active ? 'text-white font-medium' : 'text-[#94A3B8] hover:text-white'
+                className={`text-left px-2 min-h-[44px] inline-flex items-center rounded-lg text-sm transition-colors ${
+                  item.active ? 'text-white font-medium bg-white/[0.04]' : 'text-[#94A3B8] hover:text-white hover:bg-white/[0.03]'
                 }`}
               >
                 {item.label}
@@ -190,7 +190,7 @@ export function PublicShell({
                     setMenuOpen(false);
                     onNavigate('login');
                   }}
-                  className="flex-1 px-4 py-2.5 text-xs font-medium bg-[#141923] border border-white/[0.1] text-[#E2E8F0] rounded-lg"
+                  className="flex-1 px-4 min-h-[44px] text-xs font-medium bg-[#141923] border border-white/[0.1] text-[#E2E8F0] rounded-lg"
                 >
                   Sign in
                 </button>
@@ -200,7 +200,7 @@ export function PublicShell({
                     setMenuOpen(false);
                     onNavigate('signup');
                   }}
-                  className="flex-1 px-4 py-2.5 text-xs font-semibold bg-[#2563EB] text-white rounded-lg"
+                  className="flex-1 px-4 min-h-[44px] text-xs font-semibold bg-[#2563EB] text-white rounded-lg"
                 >
                   Get started
                 </button>
@@ -210,11 +210,11 @@ export function PublicShell({
         )}
       </header>
 
-      <main className="flex-1 w-full">{children}</main>
+      <main className="flex-1 w-full min-w-0">{children}</main>
 
       {/* Minimal Two-Line Footer */}
       <footer className="border-t border-white/[0.08] bg-[#07090D]">
-        <div className="max-w-6xl w-full mx-auto px-6 py-7 space-y-4">
+        <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-4">
           {/* Line 1: Brand + Grouped Navigation & Legal Links */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2.5 min-w-0">

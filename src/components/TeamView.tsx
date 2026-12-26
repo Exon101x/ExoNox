@@ -4,6 +4,7 @@ import { formatTimestampInTz } from '../lib/metrics.ts';
 import { formatUserError } from '../lib/firebase.ts';
 import { toTimestampMs } from '../lib/firestore-helpers.ts';
 import type { TeamRole, UserProfile, WorkspaceInvite, WorkspaceMember } from '../types/pulsewatch.ts';
+import { PulseBot } from './PulseBot.tsx';
 
 interface TeamViewProps {
   profile: UserProfile;
@@ -56,7 +57,7 @@ export function TeamView({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-white">Team & Roles</h1>
+        <h1 className="font-display fluid-page-title font-bold text-white">Team &amp; Roles</h1>
         <p className="text-sm text-[#94A3B8] mt-1">
           Manage your workspace roster and planned collaborator role assignments.
         </p>
@@ -123,8 +124,8 @@ export function TeamView({
           <h2 className="text-sm font-semibold text-white">Active members ({members.length})</h2>
         </div>
         {members.length === 0 ? (
-          <div className="p-6 text-center">
-            <Users className="w-5 h-5 text-[#64748B] mx-auto mb-2" />
+          <div className="p-7 text-center flex flex-col items-center gap-2">
+            <PulseBot mood="waving" size="md" trackCursor label="PulseBot — Invite your teammates" />
             <p className="text-xs text-[#64748B]">No teammates have accepted an invite yet.</p>
           </div>
         ) : (
@@ -186,10 +187,10 @@ export function TeamView({
               return (
                 <div key={inv.id} className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-white truncate">{inv.email}</p>
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <p className="text-sm font-medium text-white break-anywhere">{inv.email}</p>
                       <span
-                        className={`text-[10px] font-mono ${
+                        className={`text-[11px] font-mono shrink-0 ${
                           isAccepted
                             ? 'text-[#4ADE80]'
                             : inv.status === 'REVOKED'

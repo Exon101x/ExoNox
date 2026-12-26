@@ -273,13 +273,13 @@ export function CommandPalette({
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="p-1 text-[#64748B] hover:text-white rounded-md"
+            className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center text-[#8294AC] hover:text-white rounded-md"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto p-2 space-y-2">
+        <div className="max-h-[55dvh] overflow-y-auto p-2 space-y-2">
           {filtered.length === 0 ? (
             <p className="px-4 py-8 text-center text-xs text-[#64748B]">
               No matches found for &ldquo;{queryText}&rdquo;.
@@ -290,7 +290,7 @@ export function CommandPalette({
               if (groupItems.length === 0) return null;
               return (
                 <div key={groupName}>
-                  <p className="px-3 py-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-[#64748B]">
+                  <p className="px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#64748B]">
                     {groupName}
                   </p>
                   <div className="space-y-0.5">
@@ -316,7 +316,7 @@ export function CommandPalette({
                           </span>
                           {item.hint && (
                             <span
-                              className={`text-[10px] font-mono shrink-0 ${
+                              className={`text-[11px] font-mono shrink-0 ${
                                 item.badgeColor ?? 'text-[#64748B]'
                               }`}
                             >
@@ -333,7 +333,7 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-white/[0.08] flex items-center justify-between text-[10px] font-mono text-[#64748B]">
+        <div className="px-4 py-2 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[11px] font-mono text-[#64748B]">
           <span>↑↓ Navigate · Enter Open</span>
           <span>Esc Close</span>
         </div>
@@ -384,9 +384,9 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-modal-title"
-        className="ops-panel-elevated w-full max-w-md rounded-2xl overflow-hidden shadow-2xl shadow-black/70"
+        className="ops-panel-elevated w-full max-w-md max-h-[85dvh] flex flex-col rounded-2xl overflow-hidden shadow-2xl shadow-black/70"
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.08] shrink-0">
           <div className="flex items-center gap-2">
             <Keyboard className="w-4 h-4 text-[#60A5FA]" />
             <h2 id="shortcuts-modal-title" className="font-display text-sm font-semibold text-white">
@@ -397,16 +397,16 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
             type="button"
             onClick={onClose}
             aria-label="Close shortcuts dialog"
-            className="p-1 text-[#64748B] hover:text-white rounded-md"
+            className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center text-[#8294AC] hover:text-white rounded-md"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="divide-y divide-white/[0.06] px-5 py-2">
+        <div className="divide-y divide-white/[0.06] px-5 py-2 overflow-y-auto">
           {SHORTCUT_ROWS.map((row) => (
-            <div key={row.keys} className="flex items-center justify-between py-2.5 text-xs">
+            <div key={row.keys} className="flex items-center justify-between gap-3 py-2.5 text-xs">
               <span className="text-[#CBD5E1]">{row.desc}</span>
-              <kbd className="px-2 py-0.5 rounded bg-[#07090D] border border-white/[0.12] font-mono text-[10px] text-[#94A3B8]">
+              <kbd className="px-2 py-0.5 rounded bg-[#07090D] border border-white/[0.12] font-mono text-[11px] text-[#94A3B8] whitespace-nowrap shrink-0">
                 {row.keys}
               </kbd>
             </div>

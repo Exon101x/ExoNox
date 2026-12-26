@@ -3,7 +3,7 @@ import { ArrowRight, ShieldCheck, BellRing, Globe, Lock, CalendarClock, BookOpen
 import { slugify } from '../lib/metrics.ts';
 import type { PublicRoute } from '../types/pulsewatch.ts';
 import { PulseBot } from './PulseBot.tsx';
-import heroArtwork from '../assets/images/hero_obsidian_pulse_1797771178250.jpg';
+import heroArtwork from '../assets/images/pulsebot_hero_scene_1798276051752.jpg';
 import antiFlapArtwork from '../assets/images/card_antiflap_grid_1797771179603.jpg';
 import broadsheetArtwork from '../assets/images/card_status_broadsheet_1797771180050.jpg';
 
@@ -63,17 +63,17 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
   const currentStep = STRIKE_STEPS[activeStrike];
 
   return (
-    <div className="max-w-6xl w-full mx-auto px-6 py-14 lg:py-20 space-y-24">
+    <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-20 space-y-16 sm:space-y-24">
       {/* Balanced 2-Column Hero */}
-      <section className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        <div className="lg:col-span-6 space-y-6">
+      <section className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="lg:col-span-6 space-y-5 sm:space-y-6 motion-reveal min-w-0">
           <p className="text-xs font-medium text-[#60A5FA] tracking-wide">
             Open Developer Uptime Monitoring · Status Pages · Incident Alerting
           </p>
-          <h1 className="font-display text-4xl sm:text-[52px] font-bold tracking-[-0.03em] text-white leading-[1.08] [text-wrap:balance]">
+          <h1 className="font-display fluid-hero-title font-bold text-white">
             Calm, accurate API monitoring with zero false alarms.
           </h1>
-          <p className="text-base text-[#94A3B8] leading-relaxed max-w-xl">
+          <p className="text-[15px] sm:text-base text-[#94A3B8] leading-relaxed measure-prose">
             Run continuous server-side HTTP health checks in your own isolated workspace, track p50/p95/p99 response percentiles, confirm real outages with a two-strike rule, and publish transparent status pages.
           </p>
           <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -98,26 +98,32 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
           </p>
         </div>
 
-        <div className="lg:col-span-6">
-          <div className="relative rounded-2xl overflow-hidden border border-white/[0.12] bg-[#0B0E14] aspect-[16/10] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <div className="lg:col-span-6 motion-reveal motion-reveal-delay-1 min-w-0">
+          <div className="relative rounded-2xl overflow-hidden border border-white/[0.12] bg-[#07090D] aspect-[16/10] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
             <img
               src={heroArtwork}
-              alt="Layered dark obsidian glass planes with a precision cobalt telemetry signal line"
+              alt="PulseBot hovering calmly above layered dark obsidian glass planes with a blue-to-emerald telemetry signal"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07090D]/90 via-[#07090D]/20 to-transparent pointer-events-none" />
-            <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07090D]/90 via-[#07090D]/15 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 flex items-end justify-between gap-3 sm:gap-4">
               <div className="space-y-1 min-w-0">
                 <p className="text-xs font-medium text-[#E2E8F0]">Continuous background probes</p>
-                <p className="text-[11px] font-mono text-[#94A3B8]">
+                <p className="text-[11px] font-mono text-[#CBD5E1] truncate">
                   HTTP · TLS Expiry · Body Keyword Assertions
                 </p>
                 <p className="text-[11px] font-mono text-[#60A5FA] tabular-nums">
                   2-strike verification
                 </p>
               </div>
-              <PulseBot mood="calm" size="lg" className="drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]" />
+              <PulseBot
+                mood="calm"
+                size="lg"
+                trackCursor
+                label="PulseBot — Click to say hi"
+                className="drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)] scale-90 sm:scale-100 origin-bottom-right"
+              />
             </div>
           </div>
         </div>
@@ -169,16 +175,23 @@ export function AuthLanding({ onOpenStatusSlug, onNavigate }: AuthLandingProps) 
               );
             })}
           </div>
-          <div className="border-t border-white/[0.08] pt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="border-t border-white/[0.08] pt-4 flex items-center justify-between gap-4">
             <p className="text-sm text-[#CBD5E1] leading-relaxed max-w-xl">{currentStep.detail}</p>
+            <PulseBot
+              mood={activeStrike === 0 ? 'degraded' : activeStrike === 1 ? 'outage' : 'happy'}
+              size="md"
+              trackCursor
+              label={`PulseBot reaction: ${currentStep.tag}`}
+              className="shrink-0"
+            />
           </div>
         </div>
       </section>
 
       {/* Asymmetric Bento Capability Showcase */}
-      <section id="capabilities" className="space-y-6 border-t border-white/[0.08] pt-16">
+      <section id="capabilities" className="space-y-6 border-t border-white/[0.08] pt-12 sm:pt-16">
         <div className="max-w-xl space-y-2">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white [text-wrap:balance]">
+          <h2 className="font-display fluid-section-title font-bold text-white">
             Built for calm on-call operations and clear customer trust.
           </h2>
           <p className="text-sm text-[#94A3B8]">

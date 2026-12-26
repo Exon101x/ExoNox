@@ -324,7 +324,7 @@ export function AlertChannelsView({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-white">Alert Channels</h1>
+        <h1 className="font-display fluid-page-title font-bold text-white">Alert Channels</h1>
         <p className="text-sm text-[#94A3B8] mt-1">
           Configure Slack, Discord, Telegram bot, or generic JSON alerts fired with exponential backoff on incident transitions.
         </p>
@@ -813,7 +813,7 @@ export function AlertChannelsView({
                           />
                           <span className="text-[#E2E8F0] truncate">{ch.name}</span>
                         </span>
-                        <span className="text-[10px] font-mono text-[#64748B]">{ch.channelType}</span>
+                        <span className="text-[11px] font-mono text-[#64748B] shrink-0">{ch.channelType}</span>
                       </label>
                     ))}
                   </div>
