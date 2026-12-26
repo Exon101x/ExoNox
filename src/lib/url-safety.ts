@@ -358,3 +358,19 @@ export function isRestrictedIp(rawAddress: string): boolean {
 
   return false;
 }
+
+/**
+ * Masks an Expo push token for storage in workspace-readable delivery logs
+ * so read-only team members cannot read the owner's full device token.
+ */
+export function maskExpoPushToken(token: string): string {
+  const trimmed = token.trim();
+  if (!trimmed) return 'Mobile Companion Preview';
+  const match = /^(ExponentPushToken|ExpoPushToken)\[([^\]]+)\]$/i.exec(trimmed);
+  if (!match) {
+    return trimmed.length > 8 ? `••••${trimmed.slice(-4)}` : 'Push device';
+  }
+  const suffix = match[2].slice(-4);
+  return `${match[1]}[••••${suffix}]`;
+}
+
