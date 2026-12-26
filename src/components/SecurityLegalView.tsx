@@ -41,26 +41,34 @@ export function SecurityLegalView({
         </p>
       </div>
 
-      <div className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 bg-[#0E1219] border border-white/[0.1] rounded-lg max-w-full">
-        {tabs.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleSelect(item.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                active
-                  ? 'bg-[#141923] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                  : 'text-[#94A3B8] hover:text-white'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {item.label}
-            </button>
-          );
-        })}
+      <div className="w-full max-w-full overflow-x-auto overscroll-x-contain scroll-smooth pb-1">
+        <div
+          role="tablist"
+          aria-label="Legal and security sections"
+          className="inline-flex flex-nowrap items-center gap-1 p-1 bg-[#0E1219] border border-white/[0.1] rounded-lg w-max"
+        >
+          {tabs.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSelect(item.id)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'bg-[#141923] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                    : 'text-[#94A3B8] hover:text-white'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {tab === 'security' && (
