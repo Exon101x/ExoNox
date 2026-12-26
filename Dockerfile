@@ -5,7 +5,7 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json bun.lock* package-lock.json* ./
-RUN npm install --no-audit --no-fund
+RUN npm install --legacy-peer-deps --no-audit --no-fund
 
 COPY . .
 RUN npm run build
@@ -20,7 +20,7 @@ ENV NODE_ENV=production \
     WORKER_DATA_PATH=/data/pulsewatch-worker.json
 
 COPY package.json bun.lock* package-lock.json* ./
-RUN npm install --omit=dev --no-audit --no-fund && \
+RUN npm install --omit=dev --legacy-peer-deps --no-audit --no-fund && \
     mkdir -p /data && \
     chown -R node:node /data /app
 
