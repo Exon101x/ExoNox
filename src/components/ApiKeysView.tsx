@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { KeyRound, Plus, Trash2, Copy, Check, Terminal } from 'lucide-react';
+import { Plus, Trash2, Copy, Check, Terminal } from 'lucide-react';
 import { formatTimestampInTz } from '../lib/metrics.ts';
 import { copyToClipboard } from '../lib/clipboard.ts';
 import { formatUserError } from '../lib/firebase.ts';

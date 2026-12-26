@@ -57,22 +57,34 @@ assert.equal(legacyWithoutKey.shouldMigrate, false);
 assert.throws(() => encryptSnapshot(samplePayload, 'short'));
 
 // 2. Preview-safe CSP header checks
+function cspTokens(header: string, directive: string): string[] {
+  for (const part of header.split(';')) {
+    const tokens = part.trim().split(/\s+/);
+    if (tokens[0] === directive) return tokens.slice(1);
+  }
+  return [];
+}
+
 const prodCsp = buildCspHeader(true);
-assert.ok(prodCsp.includes("object-src 'none'"));
-assert.ok(prodCsp.includes("base-uri 'self'"));
-assert.ok(prodCsp.includes("form-action 'self'"));
-assert.ok(prodCsp.includes('https://*.googleapis.com'));
-assert.ok(prodCsp.includes('wss://*.googleapis.com'));
-assert.ok(prodCsp.includes('https://www.gstatic.com'));
-assert.ok(prodCsp.includes("worker-src 'self' blob:"));
-assert.ok(prodCsp.includes('https://accounts.google.com'));
-assert.ok(!prodCsp.includes("frame-ancestors 'none'"));
-assert.ok(!prodCsp.includes("'unsafe-eval'"));
+assert.deepEqual(cspTokens(prodCsp, 'object-src'), ["'none'"]);
+assert.deepEqual(cspTokens(prodCsp, 'base-uri'), ["'self'"]);
+assert.deepEqual(cspTokens(prodCsp, 'form-action'), ["'self'"]);
+function cspAllows(header: string, directive: string, source: string): boolean {
+  return cspTokens(header, directive).some((token) => token === source);
+}
+
+assert.ok(cspAllows(prodCsp, 'connect-src', 'https://*.googleapis.com'));
+assert.ok(cspAllows(prodCsp, 'connect-src', 'wss://*.googleapis.com'));
+assert.ok(cspAllows(prodCsp, 'script-src', 'https://www.gstatic.com'));
+assert.deepEqual(cspTokens(prodCsp, 'worker-src'), ["'self'", 'blob:']);
+assert.ok(cspAllows(prodCsp, 'frame-src', 'https://accounts.google.com'));
+assert.equal(cspTokens(prodCsp, 'frame-ancestors').length, 0);
+assert.equal(cspTokens(prodCsp, 'script-src').includes("'unsafe-eval'"), false);
 
 const devCsp = buildCspHeader(false);
-assert.ok(devCsp.includes("'unsafe-eval'"));
-assert.ok(devCsp.includes('ws:'));
-assert.ok(devCsp.includes("worker-src 'self' blob:"));
+assert.ok(cspTokens(devCsp, 'script-src').includes("'unsafe-eval'"));
+assert.ok(cspTokens(devCsp, 'connect-src').includes('ws:'));
+assert.deepEqual(cspTokens(devCsp, 'worker-src'), ["'self'", 'blob:']);
 
 // 3. Browser Origin / Referer verification
 assert.equal(
