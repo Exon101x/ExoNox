@@ -234,7 +234,7 @@ export function OnboardingWizard({
             mood={completedSlug ? 'happy' : step === 3 ? 'operational' : 'calm'}
             size="md"
           />
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h1 className="font-display fluid-page-title font-bold text-white">
             Set up your workspace
           </h1>
           <p className="text-sm text-[#94A3B8] max-w-lg">

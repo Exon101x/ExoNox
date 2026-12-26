@@ -13,8 +13,8 @@
   --color-ops-border: #1B2332;
   --color-ops-border-strong: #273142;
   --color-ops-text: #F8FAFC;
-  --color-ops-muted: #94A3B8;
-  --color-ops-subtle: #64748B;
+  --color-ops-muted: #9FB0C4;
+  --color-ops-subtle: #8294AC;
   --color-ops-accent: #3B82F6;
   --color-ops-accent-hover: #2563EB;
 
@@ -33,6 +33,15 @@
     background-color: #07090D;
     color: #F8FAFC;
     scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+    min-width: 0;
+    background-color: #07090D;
+    color: #F8FAFC;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -40,12 +49,16 @@
     letter-spacing: -0.02em;
   }
 
+  h1, h2 {
+    text-wrap: balance;
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 
   button, a, select, input, textarea {
-    outline-color: #3B82F6;
+    outline-color: #60A5FA;
   }
 
   button:focus-visible,
@@ -53,8 +66,14 @@
   select:focus-visible,
   input:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid rgba(59, 130, 246, 0.7);
+    outline: 2px solid #60A5FA;
     outline-offset: 2px;
+  }
+
+  /* Prevent broken long tokens or URLs from forcing sideways scroll */
+  .break-anywhere {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   /* Refined obsidian scrollbar */
@@ -98,16 +117,49 @@
   }
 
   .ops-input::placeholder {
-    color: #475569;
+    color: #7B8CA4;
   }
 
   .ops-input:hover:not(:disabled) {
-    border-color: rgba(148, 163, 184, 0.24);
+    border-color: rgba(148, 163, 184, 0.28);
   }
 
   .ops-input:focus {
     border-color: #3B82F6;
-    outline: none;
+    outline: 2px solid rgba(59, 130, 246, 0.35);
+    outline-offset: 0px;
+  }
+
+  /* Fluid typography utilities across 320px–1440px+ viewports */
+  .fluid-hero-title {
+    font-size: clamp(2rem, 1.35rem + 3vw, 3.35rem);
+    line-height: 1.07;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .fluid-page-title {
+    font-size: clamp(1.5rem, 1.2rem + 1.35vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .fluid-section-title {
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.875rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .measure-prose {
+    max-width: 68ch;
+  }
+
+  /* Lift subtle dark-mode metadata text to meet WCAG AA contrast (~5.3:1 on obsidian panels) */
+  .ops-panel :where(.text-\[\#64748B\]),
+  .ops-panel-elevated :where(.text-\[\#64748B\]) {
+    color: #8294AC;
   }
 
   .ops-ambient-glow {
@@ -156,6 +208,19 @@
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.pulsebot-tilt,
+.pulsebot-gaze {
+  transform-box: fill-box;
+  transform-origin: center center;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.pulsebot-lug-right {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
 .pulsebot-antenna-halo {
   transform-box: fill-box;
   transform-origin: center center;
@@ -173,6 +238,18 @@
   animation: pulsebot-wave-fade 2.8s ease-in-out infinite;
 }
 
+.pulsebot-scan-beam {
+  animation: pulsebot-scan-sweep 1.45s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform, opacity;
+}
+
+.pulsebot-zzz {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: pulsebot-zzz-drift 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 .pulsebot--maintenance .pulsebot-body {
   animation-duration: 6.4s;
 }
@@ -183,6 +260,51 @@
 
 .pulsebot--maintenance .pulsebot-eyes {
   animation: none;
+}
+
+.pulsebot--sleeping .pulsebot-body {
+  animation: pulsebot-float 6.8s ease-in-out infinite;
+}
+
+.pulsebot--sleeping .pulsebot-shadow {
+  animation-duration: 6.8s;
+}
+
+.pulsebot--sleeping .pulsebot-eyes {
+  animation: none;
+}
+
+.pulsebot--sleeping .pulsebot-antenna-halo {
+  animation-duration: 5.2s;
+  opacity: 0.3;
+}
+
+.pulsebot--checking .pulsebot-body {
+  animation: pulsebot-float 2.6s ease-in-out infinite;
+}
+
+.pulsebot--checking .pulsebot-eyes {
+  animation: none;
+}
+
+.pulsebot--checking .pulsebot-antenna-halo {
+  animation-duration: 1.2s;
+}
+
+.pulsebot--checking .pulsebot-wave {
+  animation-duration: 1.1s;
+}
+
+.pulsebot--waving .pulsebot-body {
+  animation: pulsebot-happy-bob 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.pulsebot--waving .pulsebot-eyes {
+  animation: none;
+}
+
+.pulsebot--waving .pulsebot-lug-right {
+  animation: pulsebot-arm-wave 0.48s ease-in-out 2;
 }
 
 .pulsebot--happy .pulsebot-body {
@@ -233,7 +355,70 @@
 
 .pulsebot--interactive:hover .pulsebot-eyes,
 .pulsebot--interactive:focus-visible .pulsebot-eyes {
-  transform: scale(1.08);
+  transform: scale(1.06);
+}
+
+@keyframes pulsebot-scan-sweep {
+  0% {
+    transform: translateX(-8px);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateX(20px);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(-8px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes pulsebot-arm-wave {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-26deg);
+  }
+}
+
+@keyframes pulsebot-zzz-drift {
+  0% {
+    transform: translateY(2px) scale(0.92);
+    opacity: 0.15;
+  }
+  45% {
+    transform: translateY(-3px) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-7px) scale(1.06);
+    opacity: 0;
+  }
+}
+
+/* Calm entrance reveal utility (compositor-only: transform & opacity) */
+.motion-reveal {
+  animation: motion-reveal-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.motion-reveal-delay-1 {
+  animation-delay: 80ms;
+}
+
+.motion-reveal-delay-2 {
+  animation-delay: 160ms;
+}
+
+@keyframes motion-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes pulsebot-float {
@@ -566,8 +751,26 @@
 
 .console-theme-light .ops-input {
   background-color: #F8FAFC;
-  border-color: #CBD5E1;
+  border-color: #94A3B8;
   color: #0F172A;
+}
+
+.console-theme-light .ops-input::placeholder {
+  color: #64748B;
+}
+
+.console-theme-light .ops-input:focus {
+  border-color: #2563EB;
+  outline: 2px solid rgba(37, 99, 235, 0.28);
+  outline-offset: 0px;
+}
+
+.console-theme-light button:focus-visible,
+.console-theme-light a:focus-visible,
+.console-theme-light select:focus-visible,
+.console-theme-light input:focus-visible,
+.console-theme-light textarea:focus-visible {
+  outline-color: #2563EB;
 }
 
 .console-theme-light .text-white {
@@ -591,7 +794,7 @@
 }
 
 .console-theme-light .text-\[\#64748B\] {
-  color: #64748B !important;
+  color: #475569 !important;
 }
 
 .console-theme-light .border-white\/\[0\.08\],
@@ -599,7 +802,7 @@
 .console-theme-light .border-white\/\[0\.1\],
 .console-theme-light .border-white\/\[0\.12\],
 .console-theme-light .border-white\/\[0\.14\] {
-  border-color: #E2E8F0 !important;
+  border-color: #CBD5E1 !important;
 }
 
 .console-theme-light .bg-\[\#07090D\],

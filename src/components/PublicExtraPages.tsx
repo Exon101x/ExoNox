@@ -57,7 +57,7 @@ export function PricingView({ onNavigate, onStartAuth }: PublicPageNavProps) {
   return (
     <div className="max-w-6xl mx-auto px-6 py-16 space-y-12">
       <div className="max-w-2xl space-y-3">
-        <h1 className="font-display text-4xl font-bold text-white tracking-tight">Simple, predictable pricing</h1>
+        <h1 className="font-display fluid-page-title font-bold text-white">Simple, predictable pricing</h1>
         <p className="text-base text-[#94A3B8]">
           Start monitoring immediately with no credit card required. Upgrade only as your endpoint fleet scales.
         </p>
@@ -147,7 +147,7 @@ export function ChangelogView() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-16 space-y-10">
       <div className="space-y-2">
-        <h1 className="font-display text-4xl font-bold text-white tracking-tight">Changelog</h1>
+        <h1 className="font-display fluid-page-title font-bold text-white">Changelog</h1>
         <p className="text-base text-[#94A3B8]">
           Product releases and platform improvements across PulseWatch.
         </p>
@@ -212,7 +212,7 @@ export function ContactView() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-16 space-y-10">
       <div className="space-y-2">
-        <h1 className="font-display text-4xl font-bold text-white tracking-tight">Contact Support</h1>
+        <h1 className="font-display fluid-page-title font-bold text-white">Contact Support</h1>
         <p className="text-base text-[#94A3B8]">
           Reach out directly for team onboarding, SLA questions, or security disclosures.
         </p>
@@ -312,7 +312,7 @@ export function NotFoundView({ onNavigate }: { onNavigate: (route: PublicRoute) 
   return (
     <div className="max-w-xl mx-auto px-6 py-24 text-center space-y-6">
       <p className="font-mono text-sm font-semibold text-[#60A5FA]">HTTP 404</p>
-      <h1 className="font-display text-3xl font-bold text-white">Page not found</h1>
+      <h1 className="font-display fluid-page-title font-bold text-white">Page not found</h1>
       <p className="text-sm text-[#94A3B8]">
         The route you requested doesn&apos;t exist or may have moved.
       </p>

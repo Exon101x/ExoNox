@@ -246,9 +246,9 @@ export function MonitorModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="monitor-modal-title"
-        className="ops-panel-elevated rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl shadow-black/60"
+        className="ops-panel-elevated rounded-2xl w-full max-w-lg max-h-[90dvh] flex flex-col shadow-2xl shadow-black/60"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/[0.08] shrink-0">
           <h2 id="monitor-modal-title" className="font-display text-base font-semibold text-white">
             {initial ? 'Edit Monitor' : 'Add Monitor'}
           </h2>
@@ -256,13 +256,13 @@ export function MonitorModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-[#94A3B8] hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors"
+            className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center text-[#94A3B8] hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="overflow-y-auto px-6 py-5 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="mon-name" className="block text-xs font-medium text-[#CBD5E1]">
               Monitor name
@@ -664,7 +664,7 @@ export function MonitorModal({
                         />
                         <span className="text-[#E2E8F0] truncate">{ch.name}</span>
                       </span>
-                      <span className="text-[10px] font-mono text-[#64748B] shrink-0">
+                      <span className="text-[11px] font-mono text-[#64748B] shrink-0">
                         {ch.channelType}{ch.isEnabled ? '' : ' · disabled'}
                       </span>
                     </label>

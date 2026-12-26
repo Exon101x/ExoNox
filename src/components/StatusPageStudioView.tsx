@@ -353,7 +353,7 @@ export function StatusPageStudioView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white">Status Page Studio</h1>
+          <h1 className="font-display fluid-page-title font-bold text-white">Status Page Studio</h1>
           <p className="text-sm text-[#94A3B8] mt-1">
             Customize branding, announcement banner, embeddable badges, feeds, and email subscribers.
           </p>
@@ -734,7 +734,7 @@ export function StatusPageStudioView({
                       key={bg.id}
                       type="button"
                       onClick={() => setBadgeBackdrop(bg.id)}
-                      className={`px-2 py-0.5 text-[10px] font-medium rounded transition-colors ${
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors ${
                         badgeBackdrop === bg.id ? 'bg-[#141923] text-white' : 'text-[#64748B] hover:text-[#CBD5E1]'
                       }`}
                     >

@@ -115,7 +115,7 @@ export function BrandKitView() {
           <Sparkles className="w-3.5 h-3.5" />
           Identity &amp; Press Kit
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+        <h1 className="font-display fluid-page-title font-bold text-white">
           PulseWatch Logos &amp; Repo Banner
         </h1>
         <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
@@ -458,7 +458,7 @@ export function BrandKitView() {
                   referrerPolicy="no-referrer"
                   className="w-4 h-4"
                 />
-                <span className="text-[10px] font-mono text-[#64748B]">16px</span>
+                <span className="text-[11px] font-mono text-[#64748B]">16px</span>
               </div>
               <div className="flex flex-col items-center gap-1.5">
                 <img
@@ -467,7 +467,7 @@ export function BrandKitView() {
                   referrerPolicy="no-referrer"
                   className="w-8 h-8"
                 />
-                <span className="text-[10px] font-mono text-[#64748B]">32px</span>
+                <span className="text-[11px] font-mono text-[#64748B]">32px</span>
               </div>
               <div className="flex flex-col items-center gap-1.5">
                 <img
@@ -476,7 +476,7 @@ export function BrandKitView() {
                   referrerPolicy="no-referrer"
                   className="w-12 h-12"
                 />
-                <span className="text-[10px] font-mono text-[#64748B]">48px</span>
+                <span className="text-[11px] font-mono text-[#64748B]">48px</span>
               </div>
             </div>
             <div className="h-10 w-px bg-white/[0.08] hidden sm:block" />

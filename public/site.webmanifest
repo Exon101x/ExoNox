@@ -1,0 +1,24 @@
+{
+  "name": "PulseWatch — Calm API Uptime & Status Pages",
+  "short_name": "PulseWatch",
+  "description": "Developer API uptime monitoring with two-strike anti-flapping, p50/p95/p99 latency tracking, heartbeat cron check-ins, incident escalation, and public status pages.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07090D",
+  "theme_color": "#07090D",
+  "categories": ["developer", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/brand/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/pulsewatch-icon-dark.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

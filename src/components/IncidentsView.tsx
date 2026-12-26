@@ -4,6 +4,7 @@ import { formatDuration, formatRelativeTime } from '../lib/metrics.ts';
 import { formatUserError } from '../lib/firebase.ts';
 import type { AlertDelivery, Incident, IncidentUpdateStatus } from '../types/pulsewatch.ts';
 import { IncidentStatusText } from './StatusIndicator.tsx';
+import { EmptyStateScene } from './EmptyStateScene.tsx';
 
 interface IncidentsViewProps {
   incidents: Incident[];
@@ -176,7 +177,7 @@ export function IncidentsView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white">Incidents</h1>
+          <h1 className="font-display fluid-page-title font-bold text-white">Incidents</h1>
           <p className="text-sm text-[#94A3B8] mt-1">
             Opened after consecutive failure threshold · Auto-resolved on recovery
           </p>
@@ -206,12 +207,12 @@ export function IncidentsView({
       )}
 
       {filtered.length === 0 ? (
-        <div key={`empty-${filter}`} className="ops-panel ops-panel-enter rounded-xl p-12 text-center">
-          <p className="text-sm font-medium text-white">No incidents in this view</p>
-          <p className="text-xs text-[#64748B] mt-1">
-            Monitored endpoints are healthy. You can also test the alerting workflow with &ldquo;Simulate failure&rdquo; inside any monitor.
-          </p>
-        </div>
+        <EmptyStateScene
+          key={`empty-${filter}`}
+          preset="all-clear"
+          title="No incidents in this view"
+          description="Monitored endpoints are calm and healthy. You can also test the alerting workflow with “Simulate failure” inside any monitor."
+        />
       ) : (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           <div

@@ -8,6 +8,8 @@ import {
   signUpWithEmail,
 } from '../lib/firebase.ts';
 import type { PublicRoute } from '../types/pulsewatch.ts';
+import { PulseBot, type PulseBotMood } from './PulseBot.tsx';
+import authPortalArtwork from '../assets/images/pulsebot_auth_portal_1798276052728.jpg';
 
 type AuthMode = 'login' | 'signup' | 'reset';
 
@@ -25,6 +27,7 @@ export function AuthScreen({ initialMode, onSwitchRoute }: AuthScreenProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [portalFailed, setPortalFailed] = useState(false);
 
   // Sync mode when top-bar route switches between /login, /signup, and /reset-password
   useEffect(() => {
@@ -113,17 +116,71 @@ export function AuthScreen({ initialMode, onSwitchRoute }: AuthScreenProps) {
         ? 'Enter your account email and we will send a password recovery link.'
         : 'Access your monitors, incidents, webhooks, and public status page.';
 
+  const authBotMood: PulseBotMood = busy
+    ? 'checking'
+    : error
+      ? 'degraded'
+      : notice
+        ? 'happy'
+        : 'calm';
+
   return (
-    <div className="max-w-6xl w-full mx-auto px-6 py-14 sm:py-20 flex flex-col items-center">
-      <div className="w-full max-w-md space-y-6">
-        <div className="space-y-2 text-center">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white [text-wrap:balance]">
-            {heading}
-          </h1>
-          <p className="text-sm text-[#94A3B8] leading-relaxed">{subtitle}</p>
+    <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16">
+      <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+        {/* Left editorial portal scene on desktop */}
+        <div className="hidden lg:flex lg:col-span-5 relative rounded-2xl overflow-hidden border border-white/[0.1] bg-[#07090D] min-h-[520px] motion-reveal">
+          {!portalFailed ? (
+            <img
+              src={authPortalArtwork}
+              alt="PulseBot floating calmly in front of a dark obsidian glass security portal"
+              referrerPolicy="no-referrer"
+              onError={() => setPortalFailed(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-b from-[#0E1626] via-[#07090D] to-[#07090D] flex items-center justify-center">
+              <PulseBot mood={authBotMood} size="xl" trackCursor />
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07090D]/95 via-[#07090D]/20 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-7 space-y-2">
+            <p className="text-xs font-mono text-[#60A5FA]">Isolated workspaces</p>
+            <p className="font-display text-xl font-semibold text-white leading-snug">
+              Calm uptime monitoring built for focused teams.
+            </p>
+            <p className="text-xs text-[#94A3B8] leading-relaxed">
+              Verified accounts, SHA-256 hashed API keys, and unlisted public status pages by default.
+            </p>
+          </div>
         </div>
 
-        <div className="ops-panel rounded-2xl p-6 sm:p-7 space-y-5">
+        {/* Right authentication card */}
+        <div className="lg:col-span-7 flex flex-col justify-center">
+          <div className="w-full max-w-md mx-auto space-y-6 motion-reveal motion-reveal-delay-1">
+            <div className="space-y-2 text-center">
+              <div className="flex justify-center pb-1">
+                <PulseBot
+                  mood={authBotMood}
+                  size="lg"
+                  trackCursor
+                  label={
+                    busy
+                      ? 'PulseBot — Checking credentials'
+                      : error
+                        ? 'PulseBot — Please check the form'
+                        : notice
+                          ? 'PulseBot — All set'
+                          : 'PulseBot — Welcome'
+                  }
+                />
+              </div>
+              <h1 className="font-display fluid-page-title font-bold text-white">
+                {heading}
+              </h1>
+              <p className="text-sm text-[#94A3B8] leading-relaxed">{subtitle}</p>
+            </div>
+
+            <div className="ops-panel rounded-2xl p-6 sm:p-7 space-y-5">
           {mode !== 'reset' && (
             <>
               <button
@@ -214,7 +271,7 @@ export function AuthScreen({ initialMode, onSwitchRoute }: AuthScreenProps) {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#CBD5E1]"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-md text-[#8294AC] hover:text-[#E2E8F0]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -297,6 +354,8 @@ export function AuthScreen({ initialMode, onSwitchRoute }: AuthScreenProps) {
           </button>
           . Each account gets its own isolated monitoring workspace.
         </p>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -93,8 +93,8 @@ export function AuditLogsView({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-white">Audit & Check Logs</h1>
+        <div className="min-w-0">
+          <h1 className="font-display fluid-page-title font-bold text-white">Audit &amp; Check Logs</h1>
           <p className="text-sm text-[#94A3B8] mt-1">
             Review workspace activity and cross-monitor probe results in {timeZone}.
           </p>
@@ -110,14 +110,14 @@ export function AuditLogsView({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-[#0E1219] border border-white/[0.1] rounded-lg">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#0E1219] border border-white/[0.1] rounded-lg">
           <button
             type="button"
             onClick={() => {
               setTab('WORKSPACE');
               setVisibleCount(25);
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               tab === 'WORKSPACE' ? 'bg-[#141923] text-white' : 'text-[#64748B] hover:text-[#CBD5E1]'
             }`}
           >
@@ -130,7 +130,7 @@ export function AuditLogsView({
               setTab('CHECKS');
               setVisibleCount(25);
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               tab === 'CHECKS' ? 'bg-[#141923] text-white' : 'text-[#64748B] hover:text-[#CBD5E1]'
             }`}
           >
@@ -139,7 +139,7 @@ export function AuditLogsView({
           </button>
         </div>
 
-        <div className="flex items-center gap-2 flex-1 max-w-md justify-end">
+        <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-1 sm:max-w-md justify-end min-w-0">
           <input
             type="search"
             value={search}
@@ -169,70 +169,127 @@ export function AuditLogsView({
               No audit events recorded yet. Actions like creating monitors, revoking API keys, or updating channels appear here.
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile audit event cards */}
+              <div className="md:hidden divide-y divide-white/[0.06]">
+                {filteredAudit.slice(0, visibleCount).map((entry) => (
+                  <div key={entry.id} className="p-4 space-y-2 text-xs">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-mono text-[#60A5FA] font-medium break-anywhere">{entry.action}</span>
+                      <span className="font-mono text-[11px] tabular-nums text-[#64748B] shrink-0">
+                        {formatTimestampInTz(toTimestampMs(entry.createdAt), timeZone)}
+                      </span>
+                    </div>
+                    <p className="text-sm text-white font-medium break-anywhere">{entry.target}</p>
+                    <p className="text-[11px] font-mono text-[#94A3B8] break-anywhere">{entry.actor}</p>
+                    {entry.details && (
+                      <p className="text-[11px] font-mono text-[#64748B] break-anywhere pt-1 border-t border-white/[0.06]">
+                        {entry.details}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop audit table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/[0.08] text-[11px] font-medium text-[#64748B]">
+                      <th className="px-5 py-3">Time</th>
+                      <th className="px-4 py-3">Action</th>
+                      <th className="px-4 py-3">Target</th>
+                      <th className="px-4 py-3">Actor</th>
+                      <th className="px-4 py-3">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06] text-xs">
+                    {filteredAudit.slice(0, visibleCount).map((entry) => (
+                      <tr key={entry.id} className="hover:bg-[#141923]/60">
+                        <td className="px-5 py-2.5 font-mono tabular-nums text-[#94A3B8] whitespace-nowrap">
+                          {formatTimestampInTz(toTimestampMs(entry.createdAt), timeZone)}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-[#60A5FA] whitespace-nowrap">{entry.action}</td>
+                        <td className="px-4 py-2.5 text-white">{entry.target}</td>
+                        <td className="px-4 py-2.5 font-mono text-[#94A3B8] truncate max-w-[180px]">{entry.actor}</td>
+                        <td className="px-4 py-2.5 font-mono text-[#64748B] truncate max-w-xs">{entry.details || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )
+        ) : checkRows.length === 0 ? (
+          <p className="p-8 text-center text-xs text-[#64748B]">No matching probe results.</p>
+        ) : (
+          <>
+            {/* Mobile probe history cards */}
+            <div className="md:hidden divide-y divide-white/[0.06]">
+              {checkRows.slice(0, visibleCount).map((row) => (
+                <div key={row.id} className="p-4 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-white break-words">{row.monitorName}</p>
+                      <p className="text-[11px] font-mono tabular-nums text-[#64748B] mt-0.5">
+                        {formatTimestampInTz(row.ts, timeZone)}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 font-mono text-[11px] font-semibold ${
+                        row.isUp ? 'text-[#4ADE80]' : 'text-[#F87171]'
+                      }`}
+                    >
+                      {row.isUp ? 'Pass' : 'Fail'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono tabular-nums text-[#CBD5E1]">
+                    <span>Code: {row.code || '—'}</span>
+                    <span>Latency: {row.ms ? `${row.ms} ms` : '—'}</span>
+                  </div>
+                  <p className="text-[11px] font-mono text-[#64748B] break-anywhere">
+                    {row.err || 'OK'}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop probe history table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] text-[11px] font-medium text-[#64748B]">
                     <th className="px-5 py-3">Time</th>
-                    <th className="px-4 py-3">Action</th>
-                    <th className="px-4 py-3">Target</th>
-                    <th className="px-4 py-3">Actor</th>
+                    <th className="px-4 py-3">Monitor</th>
+                    <th className="px-4 py-3">Result</th>
+                    <th className="px-4 py-3 text-right">Code</th>
+                    <th className="px-4 py-3 text-right">Latency</th>
                     <th className="px-4 py-3">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06] text-xs">
-                  {filteredAudit.slice(0, visibleCount).map((entry) => (
-                    <tr key={entry.id} className="hover:bg-[#141923]/60">
+                  {checkRows.slice(0, visibleCount).map((row) => (
+                    <tr key={row.id} className="hover:bg-[#141923]/60">
                       <td className="px-5 py-2.5 font-mono tabular-nums text-[#94A3B8] whitespace-nowrap">
-                        {formatTimestampInTz(toTimestampMs(entry.createdAt), timeZone)}
+                        {formatTimestampInTz(row.ts, timeZone)}
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-[#60A5FA] whitespace-nowrap">{entry.action}</td>
-                      <td className="px-4 py-2.5 text-white">{entry.target}</td>
-                      <td className="px-4 py-2.5 font-mono text-[#94A3B8] truncate max-w-[160px]">{entry.actor}</td>
-                      <td className="px-4 py-2.5 font-mono text-[#64748B] truncate max-w-xs">{entry.details || '—'}</td>
+                      <td className="px-4 py-2.5 font-medium text-white whitespace-nowrap">{row.monitorName}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <span className={row.isUp ? 'text-[#4ADE80] font-medium' : 'text-[#F87171] font-semibold'}>
+                          {row.isUp ? 'Pass' : 'Fail'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#CBD5E1]">{row.code || '—'}</td>
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#CBD5E1]">
+                        {row.ms ? `${row.ms} ms` : '—'}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[#64748B] truncate max-w-xs">{row.err || 'OK'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          )
-        ) : checkRows.length === 0 ? (
-          <p className="p-8 text-center text-xs text-[#64748B]">No matching probe results.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-white/[0.08] text-[11px] font-medium text-[#64748B]">
-                  <th className="px-5 py-3">Time</th>
-                  <th className="px-4 py-3">Monitor</th>
-                  <th className="px-4 py-3">Result</th>
-                  <th className="px-4 py-3 text-right">Code</th>
-                  <th className="px-4 py-3 text-right">Latency</th>
-                  <th className="px-4 py-3">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06] text-xs">
-                {checkRows.slice(0, visibleCount).map((row) => (
-                  <tr key={row.id} className="hover:bg-[#141923]/60">
-                    <td className="px-5 py-2.5 font-mono tabular-nums text-[#94A3B8] whitespace-nowrap">
-                      {formatTimestampInTz(row.ts, timeZone)}
-                    </td>
-                    <td className="px-4 py-2.5 font-medium text-white whitespace-nowrap">{row.monitorName}</td>
-                    <td className="px-4 py-2.5 whitespace-nowrap">
-                      <span className={row.isUp ? 'text-[#4ADE80] font-medium' : 'text-[#F87171] font-semibold'}>
-                        {row.isUp ? 'Pass' : 'Fail'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#CBD5E1]">{row.code || '—'}</td>
-                    <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[#CBD5E1]">
-                      {row.ms ? `${row.ms} ms` : '—'}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-[#64748B] truncate max-w-xs">{row.err || 'OK'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          </>
         )}
         {((tab === 'WORKSPACE' ? filteredAudit.length : checkRows.length) > visibleCount ||
           (tab === 'WORKSPACE' && hasMore && onLoadMore)) && (

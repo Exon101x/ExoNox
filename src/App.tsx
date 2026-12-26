@@ -159,6 +159,7 @@ import { SettingsView } from './components/SettingsView.tsx';
 import { PublicStatusPageView } from './components/PublicStatusPageView.tsx';
 import { MobileCompanionView } from './components/MobileCompanionView.tsx';
 import { PulseBot, overallStatusToMood } from './components/PulseBot.tsx';
+import { EmptyStateScene } from './components/EmptyStateScene.tsx';
 import { AllClearCelebration } from './components/AllClearCelebration.tsx';
 import { ReportsView } from './components/ReportsView.tsx';
 import { AuditLogsView } from './components/AuditLogsView.tsx';
@@ -1521,7 +1522,7 @@ function PulseWatchApp() {
         />
       )}
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-[#090C12] border-r border-white/[0.08] sticky top-0 h-screen">
+      <aside className="hidden lg:flex w-60 shrink-0 flex-col bg-[#090C12] border-r border-white/[0.08] sticky top-0 h-[100dvh]">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-white/[0.08]">
           <span className="w-7 h-7 rounded-lg bg-[#141923] border border-white/[0.1] flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] shrink-0">
             <Activity className="w-4 h-4 text-[#3B82F6]" />
@@ -1533,7 +1534,7 @@ function PulseWatchApp() {
 
         {myMemberships.length > 0 && (
           <div className="px-3 pt-3 pb-1">
-            <label htmlFor="ws-switcher" className="block text-[10px] font-mono uppercase tracking-wider text-[#64748B] px-1 mb-1">
+            <label htmlFor="ws-switcher" className="block text-[11px] font-mono uppercase tracking-wider text-[#64748B] px-1 mb-1">
               Workspace
             </label>
             <select
@@ -1602,9 +1603,26 @@ function PulseWatchApp() {
 
         <div className="p-4 border-t border-white/[0.08] flex items-center gap-3">
           <PulseBot
-            mood={allClearCelebration ? 'happy' : overallStatusToMood(overallStatus)}
+            mood={
+              allClearCelebration
+                ? 'happy'
+                : checkingMonitorId
+                  ? 'checking'
+                  : monitors.length > 0 && monitors.every((m) => m.isPaused)
+                    ? 'sleeping'
+                    : overallStatusToMood(overallStatus)
+            }
             size="sm"
-            label={allClearCelebration ? 'PulseBot — All clear' : `PulseBot — ${overallMeta.label}`}
+            trackCursor
+            label={
+              allClearCelebration
+                ? 'PulseBot — All clear'
+                : checkingMonitorId
+                  ? 'PulseBot — Running check'
+                  : monitors.length > 0 && monitors.every((m) => m.isPaused)
+                    ? 'PulseBot — All monitors paused'
+                    : `PulseBot — ${overallMeta.label}`
+            }
           />
           <div className="min-w-0 space-y-0.5">
             <p className="text-xs font-medium text-white truncate">{profile.displayName}</p>
@@ -1617,8 +1635,8 @@ function PulseWatchApp() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="relative w-64 max-w-[80vw] bg-[#090C12] border-r border-white/[0.08] flex flex-col h-full">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-white/[0.08]">
+          <aside className="relative w-72 max-w-[85vw] bg-[#090C12] border-r border-white/[0.08] flex flex-col h-[100dvh]">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-white/[0.08] shrink-0">
               <span className="font-display font-bold text-base text-white flex items-center gap-2.5">
                 <span className="w-7 h-7 rounded-lg bg-[#141923] border border-white/[0.1] flex items-center justify-center shrink-0">
                   <Activity className="w-4 h-4 text-[#3B82F6]" />
@@ -1628,13 +1646,13 @@ function PulseWatchApp() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 text-[#94A3B8] hover:text-white rounded-lg"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#94A3B8] hover:text-white rounded-lg"
                 aria-label="Close menu"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 p-3 space-y-1">
+            <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
               {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = section === item.id;
@@ -1664,9 +1682,25 @@ function PulseWatchApp() {
             </nav>
             <div className="p-4 border-t border-white/[0.08] flex items-center gap-3">
               <PulseBot
-                mood={allClearCelebration ? 'happy' : overallStatusToMood(overallStatus)}
+                mood={
+                  allClearCelebration
+                    ? 'happy'
+                    : checkingMonitorId
+                      ? 'checking'
+                      : monitors.length > 0 && monitors.every((m) => m.isPaused)
+                        ? 'sleeping'
+                        : overallStatusToMood(overallStatus)
+                }
                 size="sm"
-                label={allClearCelebration ? 'PulseBot — All clear' : `PulseBot — ${overallMeta.label}`}
+                label={
+                  allClearCelebration
+                    ? 'PulseBot — All clear'
+                    : checkingMonitorId
+                      ? 'PulseBot — Running check'
+                      : monitors.length > 0 && monitors.every((m) => m.isPaused)
+                        ? 'PulseBot — All monitors paused'
+                        : `PulseBot — ${overallMeta.label}`
+                }
               />
               <div className="min-w-0 space-y-0.5">
                 <p className="text-xs font-medium text-white truncate">{profile.displayName}</p>
@@ -1679,12 +1713,12 @@ function PulseWatchApp() {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col ops-ambient-glow">
-        <header className="h-16 px-4 sm:px-8 border-b border-white/[0.08] bg-[#07090D]/88 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-16 px-4 sm:px-8 border-b border-white/[0.08] bg-[#07090D]/88 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-2 text-[#94A3B8] hover:text-white rounded-lg"
+              className="lg:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center -ml-2 text-[#94A3B8] hover:text-white rounded-lg shrink-0"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
@@ -1695,27 +1729,36 @@ function PulseWatchApp() {
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
+              className="sm:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#94A3B8] hover:text-white bg-[#0E1219] border border-white/[0.1] rounded-lg transition-colors"
+              aria-label="Search monitors and commands"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
               className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 text-xs text-[#94A3B8] hover:text-white bg-[#0E1219] border border-white/[0.1] rounded-lg transition-colors"
               aria-label="Open command palette"
             >
               <Search className="w-3.5 h-3.5" />
               <span>Search</span>
-              <kbd className="text-[10px] font-mono text-[#64748B] ml-1">⌘K</kbd>
+              <kbd className="text-[11px] font-mono text-[#64748B] ml-1">⌘K</kbd>
             </button>
             {canManageResources && (
               <button
                 type="button"
                 onClick={() => setModalMonitor(null)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+                aria-label="Add monitor"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-4 min-h-[40px] text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
               >
-                <Plus className="w-4 h-4" />
-                Add monitor
+                <Plus className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Add monitor</span>
               </button>
             )}
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full min-w-0 mx-auto space-y-6">
           {!isOwnWorkspace && (
             <div className="ops-panel rounded-xl px-4 py-2.5 border border-[#3B82F6]/30 bg-[#3B82F6]/[0.05] flex flex-wrap items-center justify-between gap-3 text-xs text-[#93C5FD]">
               <span>
@@ -1849,8 +1892,8 @@ function PulseWatchApp() {
           {section === 'overview' && (
             <div className="space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                <div className="min-w-0">
+                  <h1 className="font-display fluid-page-title font-bold text-white">
                     {overallMeta.label}
                   </h1>
                   <p className="text-sm text-[#94A3B8] mt-1">{overallMeta.description}</p>
@@ -1980,13 +2023,83 @@ function PulseWatchApp() {
                         View all
                       </button>
                     </div>
-                    <div className="overflow-x-auto">
+                    {/* Mobile stacked overview monitor cards */}
+                    <div className="md:hidden divide-y divide-white/[0.06]">
+                      {monitors.map((mon) => {
+                        const inMaint = isMonitorInMaintenance(mon.id, maintenanceWindows, nowMs);
+                        const sslWarnDays = mon.sslAlertDays ?? 14;
+                        const sslWarn =
+                          Boolean(mon.sslError) ||
+                          (sslWarnDays > 0 &&
+                            mon.sslDaysRemaining !== undefined &&
+                            mon.sslDaysRemaining >= 0 &&
+                            mon.sslDaysRemaining <= sslWarnDays);
+                        return (
+                          <button
+                            key={mon.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedMonitorId(mon.id);
+                              setSection('monitors');
+                            }}
+                            className="w-full text-left p-4 space-y-2.5 hover:bg-[#141923]/60 transition-colors focus:outline-none focus-visible:bg-[#141923]"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-white break-words">{mon.name}</p>
+                                <p className="text-[11px] font-mono text-[#64748B] truncate mt-0.5">{mon.url}</p>
+                              </div>
+                              <div className="shrink-0">
+                                <MonitorStatusText
+                                  status={mon.currentStatus}
+                                  consecutiveFailures={mon.consecutiveFailures}
+                                />
+                              </div>
+                            </div>
+                            {(mon.componentGroup || inMaint || sslWarn) && (
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono">
+                                {mon.componentGroup && <span className="text-[#64748B]">{mon.componentGroup}</span>}
+                                {inMaint && <span className="text-[#60A5FA]">Maint</span>}
+                                {sslWarn && (
+                                  <span className="text-[#FBBF24]">
+                                    {mon.sslError ? 'TLS err' : `TLS ${mon.sslDaysRemaining}d`}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.06] text-[11px] font-mono tabular-nums">
+                              <div>
+                                <p className="text-[#64748B] font-sans">Uptime ({range})</p>
+                                <p className="text-[#E2E8F0] font-medium mt-0.5">
+                                  {calculateUptimePercentage(mon.dailyHistory, range, mon.recentLatencies).toFixed(2)}%
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[#64748B] font-sans">Latency</p>
+                                <p className="text-[#CBD5E1] mt-0.5">
+                                  {mon.lastResponseMs ? `${mon.lastResponseMs} ms` : '—'}
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-[#64748B] font-sans">Checked</p>
+                                <p className="text-[#94A3B8] mt-0.5">
+                                  {formatRelativeTime(mon.lastCheckedAt, nowMs)}
+                                </p>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Desktop monitor table */}
+                    <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left border-collapse">
                         <thead>
                           <tr className="border-b border-white/[0.08] text-[11px] font-medium text-[#64748B]">
                             <th className="px-5 py-3">Service</th>
                             <th className="px-4 py-3">Status</th>
-                            <th className="hidden md:table-cell px-4 py-3 text-right">Trend</th>
+                            <th className="hidden lg:table-cell px-4 py-3 text-right">Trend</th>
                             <th className="px-4 py-3 text-right">Uptime ({range})</th>
                             <th className="px-4 py-3 text-right">Latency</th>
                             <th className="px-5 py-3 text-right">Checked</th>
@@ -2046,7 +2159,7 @@ function PulseWatchApp() {
                                     consecutiveFailures={mon.consecutiveFailures}
                                   />
                                 </td>
-                                <td className="hidden md:table-cell px-4 py-3.5 text-right">
+                                <td className="hidden lg:table-cell px-4 py-3.5 text-right">
                                   <div className="inline-flex justify-end">
                                     <LatencySparkline points={mon.recentLatencies} width={88} height={22} />
                                   </div>
@@ -2106,7 +2219,7 @@ function PulseWatchApp() {
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h1 className="font-display text-2xl font-bold text-white">Monitors</h1>
+                  <h1 className="font-display fluid-page-title font-bold text-white">Monitors</h1>
                   <p className="text-sm text-[#94A3B8] mt-1">
                     Server-side checks run continuously even when closed
                     {workerActiveCount > 0 ? ` · ${workerActiveCount} active` : ''}
@@ -2398,23 +2511,143 @@ function PulseWatchApp() {
               )}
 
               {filteredMonitors.length === 0 ? (
-                <div
+                <EmptyStateScene
                   key={`empty-${monitorFilter}-${selectedTag ?? ''}-${searchQuery.trim().toLowerCase()}`}
-                  className="ops-panel ops-panel-enter rounded-xl p-12 text-center space-y-3"
-                >
-                  <p className="text-sm font-medium text-white">No monitors match this filter</p>
-                  <button
-                    type="button"
-                    onClick={() => setModalMonitor(null)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add monitor
-                  </button>
-                </div>
+                  preset="setup"
+                  title={
+                    monitors.length === 0
+                      ? 'Add your first monitor'
+                      : 'No monitors match this filter'
+                  }
+                  description={
+                    monitors.length === 0
+                      ? 'Start watching HTTP endpoints, TCP ports, DNS records, or cron heartbeats in seconds.'
+                      : 'Try clearing your search or tag filter, or add a new endpoint monitor.'
+                  }
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => setModalMonitor(null)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add monitor
+                    </button>
+                  }
+                />
               ) : (
                 <div className="ops-panel rounded-xl overflow-hidden">
-                  <div className="overflow-x-auto">
+                  {/* Mobile stacked monitors cards */}
+                  <div className="md:hidden divide-y divide-white/[0.06]">
+                    {filteredMonitors.slice(0, monitorVisibleCount).map((mon) => {
+                      const inMaint = isMonitorInMaintenance(mon.id, maintenanceWindows, nowMs);
+                      const sslWarnDays = mon.sslAlertDays ?? 14;
+                      const sslWarn =
+                        Boolean(mon.sslError) ||
+                        (sslWarnDays > 0 &&
+                          mon.sslDaysRemaining !== undefined &&
+                          mon.sslDaysRemaining >= 0 &&
+                          mon.sslDaysRemaining <= sslWarnDays);
+                      const isSelected = bulkSelectedIds.includes(mon.id);
+                      return (
+                        <div
+                          key={mon.id}
+                          className={`p-4 space-y-3 transition-colors ${
+                            isSelected ? 'bg-[#141923]' : ''
+                          }`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${mon.name}`}
+                              checked={isSelected}
+                              onChange={() => {
+                                setConfirmBulkDelete(false);
+                                setBulkSelectedIds((prev) =>
+                                  prev.includes(mon.id)
+                                    ? prev.filter((id) => id !== mon.id)
+                                    : [...prev, mon.id],
+                                );
+                              }}
+                              className="mt-1 rounded border-[#334155] bg-[#07090D] text-[#2563EB] focus:ring-[#3B82F6] shrink-0"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setSelectedMonitorId(mon.id)}
+                              className="flex-1 min-w-0 text-left space-y-1 focus:outline-none"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="font-semibold text-sm text-white break-words min-w-0">
+                                  {mon.name}
+                                </p>
+                                <div className="shrink-0">
+                                  <MonitorStatusText
+                                    status={mon.currentStatus}
+                                    consecutiveFailures={mon.consecutiveFailures}
+                                  />
+                                </div>
+                              </div>
+                              <p className="text-[11px] font-mono text-[#64748B] break-anywhere">
+                                {mon.checkType && mon.checkType !== 'HTTP' ? mon.checkType : mon.method} · {mon.url}
+                                {mon.isPublic ? ' · Public' : ''}
+                              </p>
+                              {(mon.componentGroup || inMaint || sslWarn) && (
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono">
+                                  {mon.componentGroup && <span className="text-[#64748B]">{mon.componentGroup}</span>}
+                                  {inMaint && <span className="text-[#60A5FA]">Maint</span>}
+                                  {sslWarn && (
+                                    <span className="text-[#FBBF24]">
+                                      {mon.sslError ? 'TLS err' : `TLS ${mon.sslDaysRemaining}d`}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                              {(mon.tags?.length ?? 0) > 0 && (
+                                <p className="text-[11px] font-mono text-[#94A3B8] pt-0.5 break-words">
+                                  {mon.tags!.map((tag) => `#${tag}`).join(' · ')}
+                                </p>
+                              )}
+                            </button>
+                          </div>
+                          <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/[0.06] text-[11px] font-mono tabular-nums">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#CBD5E1]">
+                              <span>30d: <strong className="text-white">{calculateUptimePercentage(mon.dailyHistory, '30d', mon.recentLatencies).toFixed(2)}%</strong></span>
+                              <span className="text-[#94A3B8]">{formatIntervalLabel(mon.intervalSeconds)}</span>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => void handleRunCheck(mon)}
+                                disabled={checkingMonitorId === mon.id || mon.isPaused}
+                                aria-label={`Run check for ${mon.name}`}
+                                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg bg-[#141923] hover:bg-[#1E2634] border border-white/[0.1] text-[#CBD5E1] disabled:opacity-40 transition-colors"
+                              >
+                                <RefreshCw className={`w-3.5 h-3.5 ${checkingMonitorId === mon.id ? 'animate-spin' : ''}`} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setBannerError('');
+                                  void toggleMonitorPause(profile, mon, monitors, maintenanceWindows).catch(
+                                    (err) => {
+                                      setBannerError(formatUserError(err, 'Unable to update monitor status.'));
+                                    },
+                                  );
+                                }}
+                                aria-label={mon.isPaused ? `Resume ${mon.name}` : `Pause ${mon.name}`}
+                                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg border border-white/[0.1] hover:bg-[#141923] text-[#CBD5E1] transition-colors"
+                              >
+                                {mon.isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop monitors table */}
+                  <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-white/[0.08] text-[11px] font-medium text-[#64748B]">
@@ -2514,7 +2747,7 @@ function PulseWatchApp() {
                                     {mon.isPublic ? ' · Public' : ''}
                                   </p>
                                   {(mon.tags?.length ?? 0) > 0 && (
-                                    <p className="text-[10px] font-mono text-[#94A3B8] pt-0.5">
+                                    <p className="text-[11px] font-mono text-[#94A3B8] pt-0.5">
                                       {mon.tags!.map((tag) => `#${tag}`).join(' · ')}
                                     </p>
                                   )}

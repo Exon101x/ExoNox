@@ -143,7 +143,7 @@ export function MobileCompanionView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-white">Mobile Companion</h1>
+          <h1 className="font-display fluid-page-title font-bold text-white">Mobile Companion</h1>
           <p className="text-sm text-[#94A3B8] mt-1">
             Thumb-first on-call view mirroring push deep-links and one-tap incident acknowledgment.
           </p>
@@ -457,7 +457,7 @@ export function MobileCompanionView({
                   }`}
                 >
                   <Icon className="w-5 h-5" />
-                  <span className="text-[10px] font-medium tracking-tight mt-1 whitespace-nowrap">
+                  <span className="text-[11px] font-medium tracking-tight mt-1 whitespace-nowrap">
                     {item.label}
                   </span>
                 </button>

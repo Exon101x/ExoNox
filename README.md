@@ -22,6 +22,13 @@
   <img alt="PulseWatch — Calm API Uptime & Status Pages" src="./public/brand/pulsewatch-repo-banner.jpg" width="100%" />
 </p>
 
+<p align="center">
+  <strong>License:</strong> MIT &nbsp;·&nbsp;
+  <strong>Runtime:</strong> Node.js 20+ &nbsp;·&nbsp;
+  <strong>Stack:</strong> React 19 · TypeScript · Tailwind CSS · Express · Firebase &nbsp;·&nbsp;
+  <strong>Topics:</strong> <code>uptime-monitoring</code> <code>status-page</code> <code>api-monitoring</code> <code>heartbeat</code>
+</p>
+
 ---
 
 ## Highlights
@@ -95,6 +102,7 @@ For full setup details (including Firebase Auth, Firestore configuration, and te
 | [Database & Rules](./docs/database-and-rules.md) | Firestore collections, indexes, and RBAC rules |
 | [Status Badges & Branding](./docs/status-badges-and-branding.md) | Live badge builder parameters and Brand Kit assets |
 | [Deployment](./docs/deployment.md) | Production builds, hosting checklist, and health checks |
+| [Project Metadata & Tags](./docs/project-metadata.md) | GitHub About description, topics/tags, and SEO blurbs |
 | [Security Specification](./docs/security-spec.md) | Data invariants and adversarial payload tests |
 
 ## Contributing & Security

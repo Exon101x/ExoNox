@@ -12,6 +12,7 @@ Welcome to the PulseWatch technical documentation. All guides live under `docs/`
 | [Database & Rules](./database-and-rules.md) | Maintainers | Firestore collections, named database ID, indexes, and RBAC rules |
 | [Status Badges & Branding](./status-badges-and-branding.md) | Everyone | Embeddable `/api/badge` parameters, README snippets, and Brand Kit assets |
 | [Deployment](./deployment.md) | Operators | Production build, server startup, static assets, and health check checklist |
+| [Project Metadata & Tags](./project-metadata.md) | Maintainers | Copy-ready GitHub description, topics/tags, SEO blurbs, and categories |
 | [Security Specification](./security-spec.md) | Security / QA | Data invariants and adversarial payload expectations |
 
 ## Root Project Files
