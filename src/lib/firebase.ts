@@ -12,7 +12,18 @@ import {
   signOut,
 } from 'firebase/auth';
 import { getFirestore, initializeFirestore, enableNetwork, doc, getDocFromServer } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import publicFirebaseConfig from '../../firebase-applet-config.json';
+
+// The web API key is not stored in the repository. Supply it at build/run time
+// with the VITE_FIREBASE_API_KEY environment variable (see .env.example).
+const apiKey = (import.meta.env.VITE_FIREBASE_API_KEY ?? '').trim();
+if (!apiKey) {
+  console.error(
+    'Missing VITE_FIREBASE_API_KEY. Firebase sign-in and Firestore calls will fail until it is set.',
+  );
+}
+
+const firebaseConfig = { ...publicFirebaseConfig, apiKey };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 function createFirestoreDb() {

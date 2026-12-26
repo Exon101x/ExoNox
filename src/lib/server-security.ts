@@ -219,20 +219,21 @@ export interface SecurityEventInput {
   detail?: string;
 }
 
+// All patterns use bounded quantifiers and run on a length-capped string so a
+// malicious input cannot trigger excessive backtracking.
+const MAX_REDACTION_INPUT = 2_000;
 const SENSITIVE_TEXT_PATTERNS = [
-  /Bearer\s+[A-Za-z0-9._~+/=-]+/gi,
-  /pw_live_[A-Za-z0-9_-]+/gi,
-  /hb_[A-Za-z0-9_-]+/gi,
-  /(?:ExponentPushToken|ExpoPushToken)\[[^\]]+\]/gi,
-  /https?:\/\/[^/\s:@]+:[^/\s@]+@[^\s]+/gi,
-  /https?:\/\/hooks\.(?:slack\.com|discord\.com)\/[^\s]+/gi,
-  /https?:\/\/api\.telegram\.org\/bot[^\s/]+/gi,
-  /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+  /Bearer\s+[A-Za-z0-9._~+/=-]{1,512}/gi,
+  /pw_live_[A-Za-z0-9_-]{1,256}/gi,
+  /hb_[A-Za-z0-9_-]{1,256}/gi,
+  /(?:ExponentPushToken|ExpoPushToken)\[[^\]\[]{1,256}\]/gi,
+  /https?:\/\/[^\s]{1,2048}/gi,
+  /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,4}\.[A-Za-z]{2,24}/g,
 ];
 
 export function redactSecurityText(value: string | undefined, maxLen = 180): string {
   if (!value) return '';
-  let clean = value.replace(/[\r\n\t]+/g, ' ').trim();
+  let clean = value.slice(0, MAX_REDACTION_INPUT).replace(/[\r\n\t]+/g, ' ').trim();
   for (const pattern of SENSITIVE_TEXT_PATTERNS) {
     clean = clean.replace(pattern, '[redacted]');
   }
