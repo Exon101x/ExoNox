@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # --- Stage 1: Build client (dist/) & server bundle (dist-server/server.mjs) ---
-FROM node:22-alpine AS builder
+FROM node:22-slim AS builder
 WORKDIR /app
 
 COPY package.json bun.lock* package-lock.json* ./
@@ -11,7 +11,7 @@ COPY . .
 RUN npm run build
 
 # --- Stage 2: Minimal non-root production runtime ---
-FROM node:22-alpine AS runner
+FROM node:22-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
