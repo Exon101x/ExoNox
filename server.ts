@@ -1439,7 +1439,7 @@ function flushWorkerSnapshot() {
       maintenanceWindows: state.maintenanceWindows,
       apiKeys: state.apiKeys,
       incidents: state.incidents,
-      escalatedIncidentIds: Array.from(state.escalatedIncidentIds).slice(-200),
+      escalatedIncidentIds: Array.from(state.escalatedIncidentIds).slice(-300),
       lastTickAt: state.lastTickAt,
     }));
     const plaintext = JSON.stringify({ users: serialized });
@@ -1595,7 +1595,7 @@ async function dispatchTransitionAlerts(params: {
       ? `${probe.errorCode || 'Check failed'} — ${probe.errorMessage}`.slice(0, 280)
       : alertEvent === 'ESCALATION'
         ? `Unacknowledged outage after ${formatDuration(durationSeconds)}.`
-        : `Service recovered after ${durationSeconds}s.`);
+        : `Service recovered after ${formatDuration(durationSeconds)}.`);
 
   if (isSuppressedByQuietHours(userState.alertPolicy, alertEvent, now)) {
     deliveries.push({
@@ -1726,7 +1726,7 @@ async function executeWorkerProbeForMonitor(
       (liveMon.checkType ?? 'HTTP') !== (mon.checkType ?? 'HTTP') ||
       liveMon.method !== mon.method ||
       liveMon.expectedStatus !== mon.expectedStatus ||
-      (liveMon.expectedStatusMax ?? mon.expectedStatus) !== (mon.expectedStatusMax ?? mon.expectedStatus) ||
+      (liveMon.expectedStatusMax ?? liveMon.expectedStatus) !== (mon.expectedStatusMax ?? mon.expectedStatus) ||
       (liveMon.requestBody ?? '') !== (mon.requestBody ?? '') ||
       liveMon.expectedKeyword !== mon.expectedKeyword ||
       (liveMon.expectedJsonPath ?? '') !== (mon.expectedJsonPath ?? '') ||
