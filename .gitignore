@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+dist-server/
+coverage/
+.firebase/
+.DS_Store
+*.log
+.env*
+!.env.example
+.pulsewatch-worker.json
+.pulsewatch-worker.json.tmp

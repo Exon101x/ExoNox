@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 112" fill="none">
+  <defs>
+    <linearGradient id="pw-ld-bg" x1="16" y1="14" x2="98" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141C2A"/>
+      <stop offset="100%" stop-color="#07090D"/>
+    </linearGradient>
+    <linearGradient id="pw-ld-stroke" x1="26" y1="56" x2="88" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="55%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="14" width="84" height="84" rx="22" fill="url(#pw-ld-bg)" stroke="#243044" stroke-width="2.5"/>
+  <path d="M27 57H39.5L45.8 68.5L55 39L64 65.5L69.8 57H85" stroke="url(#pw-ld-stroke)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="122" y="72" fill="#F8FAFC" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="48" font-weight="700" letter-spacing="-1.6">PulseWatch</text>
+</svg>

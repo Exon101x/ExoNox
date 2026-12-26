@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="pw-light-pulse" x1="108" y1="256" x2="404" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="72%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#16A34A"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="8"/>
+  <rect x="84" y="84" width="344" height="344" rx="76" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="10"/>
+  <path d="M116 262H180L210 318L254 178L298 302L326 262H396" stroke="url(#pw-light-pulse)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="396" cy="262" r="13" fill="#16A34A"/>
+</svg>

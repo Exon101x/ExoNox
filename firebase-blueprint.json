@@ -1,0 +1,407 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private authenticated user settings, status page slug, branding options, and mobile Expo push token.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "statusSlug": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[a-z0-9-]+$" },
+        "statusTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "expoPushToken": { "type": "string", "maxLength": 200 },
+        "onboardingCompleted": { "type": "boolean" },
+        "showInShowcase": { "type": "boolean" },
+        "brandColor": { "type": "string", "maxLength": 7, "pattern": "^(|#[0-9a-fA-F]{6})$" },
+        "announcementText": { "type": "string", "maxLength": 300 },
+        "footerText": { "type": "string", "maxLength": 180 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "customDomain": { "type": "string", "maxLength": 120 },
+        "alertPolicy": {
+          "type": "object",
+          "properties": {
+            "quietHoursEnabled": { "type": "boolean" },
+            "quietHoursStart": { "type": "string" },
+            "quietHoursEnd": { "type": "string" },
+            "quietHoursTimezone": { "type": "string" },
+            "quietHoursAllowCritical": { "type": "boolean" },
+            "escalationEnabled": { "type": "boolean" },
+            "escalationDelayMinutes": { "type": "number" },
+            "escalationChannelIds": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "statusSlug", "statusTitle", "expoPushToken", "createdAt", "updatedAt"]
+    },
+    "Monitor": {
+      "title": "Endpoint Monitor",
+      "description": "Configured HTTP/TCP/DNS/Heartbeat health check with anti-flapping state and compact telemetry ring buffers.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "checkType": { "type": "string", "enum": ["HTTP", "TCP", "DNS", "HEARTBEAT"] },
+        "method": { "type": "string", "enum": ["GET", "POST", "HEAD"] },
+        "intervalSeconds": { "type": "number" },
+        "expectedStatus": { "type": "number" },
+        "expectedStatusMax": { "type": "number" },
+        "timeoutMs": { "type": "number" },
+        "customHeaders": { "type": "object" },
+        "requestBody": { "type": "string", "maxLength": 4096 },
+        "expectedKeyword": { "type": "string", "maxLength": 200 },
+        "expectedJsonPath": { "type": "string", "maxLength": 200 },
+        "expectedJsonValue": { "type": "string", "maxLength": 200 },
+        "failOnSlowLatency": { "type": "boolean" },
+        "heartbeatToken": { "type": "string", "maxLength": 64 },
+        "heartbeatGraceSeconds": { "type": "number" },
+        "lastHeartbeatAt": { "type": "number" },
+        "failureThreshold": { "type": "number" },
+        "latencyThresholdMs": { "type": "number" },
+        "sslAlertDays": { "type": "number" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "componentGroup": { "type": "string", "maxLength": 60 },
+        "alertChannelIds": { "type": "array", "items": { "type": "string" } },
+        "isPublic": { "type": "boolean" },
+        "isPaused": { "type": "boolean" },
+        "currentStatus": { "type": "string", "enum": ["UP", "DOWN", "PENDING", "PAUSED"] },
+        "consecutiveFailures": { "type": "number" },
+        "lastCheckedAt": { "type": "number" },
+        "lastResponseMs": { "type": "number" },
+        "lastStatusCode": { "type": "number" },
+        "lastError": { "type": "string", "maxLength": 300 },
+        "sslDaysRemaining": { "type": "number" },
+        "sslIssuer": { "type": "string", "maxLength": 120 },
+        "sslValidTo": { "type": "string", "maxLength": 40 },
+        "sslError": { "type": "string", "maxLength": 200 },
+        "inMaintenance": { "type": "boolean" },
+        "dailyHistory": { "type": "array" },
+        "recentLatencies": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "name", "url", "method", "intervalSeconds", "expectedStatus",
+        "timeoutMs", "customHeaders", "isPublic", "isPaused", "currentStatus",
+        "consecutiveFailures", "lastCheckedAt", "lastResponseMs", "lastStatusCode",
+        "lastError", "dailyHistory", "recentLatencies", "createdAt", "updatedAt"
+      ]
+    },
+    "HealthCheck": {
+      "title": "Health Check Log",
+      "description": "Immutable record of a single health-check execution.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monitorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "statusCode": { "type": "number" },
+        "responseTimeMs": { "type": "number" },
+        "isUp": { "type": "boolean" },
+        "errorMessage": { "type": "string", "maxLength": 300 },
+        "checkedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "monitorId", "statusCode", "responseTimeMs", "isUp", "errorMessage", "checkedAt"]
+    },
+    "Incident": {
+      "title": "Incident",
+      "description": "Outage record opened after consecutive failures meet failureThreshold and auto-resolved on recovery.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monitorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monitorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "monitorUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["OPEN", "ACKNOWLEDGED", "RESOLVED"] },
+        "rootCauseCode": { "type": "string", "maxLength": 64 },
+        "rootCauseMessage": { "type": "string", "maxLength": 300 },
+        "startedAt": { "type": "number" },
+        "acknowledgedAt": { "type": "number" },
+        "acknowledgedBy": { "type": "string", "maxLength": 120 },
+        "resolvedAt": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "updates": { "type": "array" },
+        "postmortem": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "monitorId", "monitorName", "monitorUrl", "status",
+        "rootCauseCode", "rootCauseMessage", "startedAt", "acknowledgedAt",
+        "acknowledgedBy", "resolvedAt", "durationSeconds", "createdAt", "updatedAt"
+      ]
+    },
+    "MaintenanceWindow": {
+      "title": "Maintenance Window",
+      "description": "Planned maintenance schedule that suppresses incident alerting and optionally shows on the public status page.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "monitorIds": { "type": "array", "items": { "type": "string" } },
+        "startsAt": { "type": "number" },
+        "endsAt": { "type": "number" },
+        "recurrence": { "type": "string", "enum": ["NONE", "WEEKLY", "MONTHLY"] },
+        "showOnStatusPage": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "description", "monitorIds", "startsAt", "endsAt", "showOnStatusPage", "createdAt", "updatedAt"]
+    },
+    "AlertChannel": {
+      "title": "Alert Channel",
+      "description": "Webhook destination for Slack, Discord, Telegram, or generic JSON incident alerts.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "channelType": { "type": "string", "enum": ["SLACK", "DISCORD", "TELEGRAM", "GENERIC"] },
+        "webhookUrl": { "type": "string", "minLength": 8, "maxLength": 500, "pattern": "^https?://.+" },
+        "isEnabled": { "type": "boolean" },
+        "lastTriggeredAt": { "type": "number" },
+        "lastStatus": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "channelType", "webhookUrl", "isEnabled", "lastTriggeredAt", "lastStatus", "createdAt", "updatedAt"]
+    },
+    "AlertDelivery": {
+      "title": "Alert Delivery",
+      "description": "Immutable delivery record for outbound webhooks and mobile companion push previews.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "incidentId": { "type": "string", "maxLength": 128 },
+        "monitorId": { "type": "string", "maxLength": 128 },
+        "monitorName": { "type": "string", "maxLength": 80 },
+        "channelType": { "type": "string", "enum": ["WEBHOOK", "PUSH"] },
+        "eventType": { "type": "string", "enum": ["OPENED", "RESOLVED", "ACKNOWLEDGED", "ESCALATION", "TEST"] },
+        "destination": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 300 },
+        "deliveryStatus": { "type": "string", "enum": ["SENT", "FAILED", "PREVIEW"] },
+        "httpStatus": { "type": "number" },
+        "attempts": { "type": "number" },
+        "errorMessage": { "type": "string", "maxLength": 300 },
+        "isRead": { "type": "boolean" },
+        "channelId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "incidentId", "monitorId", "monitorName", "channelType",
+        "eventType", "destination", "title", "body", "deliveryStatus",
+        "httpStatus", "attempts", "errorMessage", "isRead", "createdAt"
+      ]
+    },
+    "ApiKey": {
+      "title": "API Key",
+      "description": "SHA-256 hashed workspace API key metadata (zero plaintext storage).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "prefix": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "keyHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "lastUsedAt": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "prefix", "keyHash", "lastUsedAt", "createdAt"]
+    },
+    "WorkspaceInvite": {
+      "title": "Workspace Invite",
+      "description": "Owner-managed workspace collaborator invitation record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerTitle": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["MEMBER", "VIEWER"] },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "REVOKED"] },
+        "memberUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "role", "status", "createdAt"]
+    },
+    "WorkspaceMember": {
+      "title": "Workspace Member",
+      "description": "Accepted collaborator membership record keyed deterministically by ownerId_memberUid.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerTitle": { "type": "string", "maxLength": 100 },
+        "memberUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["MEMBER", "VIEWER"] },
+        "inviteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "memberUid", "email", "role", "inviteId", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "Audit Log Entry",
+      "description": "Immutable workspace activity record for compliance and debugging.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actor": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "target": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "actor", "action", "target", "details", "createdAt"]
+    },
+    "PublicStatusPage": {
+      "title": "Public Status Page",
+      "description": "Public, sanitized status page header without PII or private endpoints.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "overallStatus": { "type": "string", "enum": ["OPERATIONAL", "DEGRADED", "OUTAGE", "MAINTENANCE"] },
+        "listedInShowcase": { "type": "boolean" },
+        "brandColor": { "type": "string", "maxLength": 7, "pattern": "^(|#[0-9a-fA-F]{6})$" },
+        "announcementText": { "type": "string", "maxLength": 300 },
+        "footerText": { "type": "string", "maxLength": 180 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "customDomain": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "slug", "title", "overallStatus", "updatedAt"]
+    },
+    "PublicMonitorSummary": {
+      "title": "Public Monitor Summary",
+      "description": "Sanitized service summary shown on the public status page.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "componentGroup": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["UP", "DOWN", "PENDING", "PAUSED"] },
+        "uptime24h": { "type": "number" },
+        "uptime7d": { "type": "number" },
+        "uptime30d": { "type": "number" },
+        "p50Ms": { "type": "number" },
+        "p95Ms": { "type": "number" },
+        "p99Ms": { "type": "number" },
+        "lastCheckedAt": { "type": "number" },
+        "dailyHistory": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "status", "uptime24h", "uptime7d", "uptime30d", "p50Ms", "p95Ms", "p99Ms", "lastCheckedAt", "dailyHistory", "updatedAt"]
+    },
+    "PublicIncidentSummary": {
+      "title": "Public Incident Summary",
+      "description": "Sanitized incident banner summary shown on the public status page.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monitorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["OPEN", "ACKNOWLEDGED", "RESOLVED"] },
+        "summary": { "type": "string", "maxLength": 240 },
+        "startedAt": { "type": "number" },
+        "resolvedAt": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "updates": { "type": "array" },
+        "postmortem": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "monitorName", "status", "summary", "startedAt", "resolvedAt", "durationSeconds", "updatedAt"]
+    },
+    "PublicMaintenanceSummary": {
+      "title": "Public Maintenance Summary",
+      "description": "Sanitized maintenance notice shown on the public status page.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "startsAt": { "type": "number" },
+        "endsAt": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "description", "startsAt", "endsAt", "updatedAt"]
+    },
+    "StatusSubscriber": {
+      "title": "Status Page Subscriber",
+      "description": "Email subscriber for a public status page (public create only, owner-only read and delete).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile containing PII and mobile push token."
+    },
+    "/monitors/{monitorId}": {
+      "schema": { "$ref": "#/entities/Monitor" },
+      "description": "User-owned endpoint monitor configurations and compact telemetry ring buffers."
+    },
+    "/monitors/{monitorId}/checks/{checkId}": {
+      "schema": { "$ref": "#/entities/HealthCheck" },
+      "description": "Historical check execution logs scoped to parent monitor."
+    },
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/Incident" },
+      "description": "User-owned active and historical outage incidents."
+    },
+    "/maintenanceWindows/{windowId}": {
+      "schema": { "$ref": "#/entities/MaintenanceWindow" },
+      "description": "User-owned planned maintenance windows suppressing alerts."
+    },
+    "/alertChannels/{channelId}": {
+      "schema": { "$ref": "#/entities/AlertChannel" },
+      "description": "User-owned Slack, Discord, Telegram, and generic webhook alert destinations."
+    },
+    "/alertDeliveries/{deliveryId}": {
+      "schema": { "$ref": "#/entities/AlertDelivery" },
+      "description": "User-owned delivery audit trail and mobile push notification preview inbox."
+    },
+    "/apiKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/ApiKey" },
+      "description": "User-owned SHA-256 hashed API key metadata."
+    },
+    "/workspaceInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/WorkspaceInvite" },
+      "description": "User-owned workspace team invitation records."
+    },
+    "/workspaceMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Accepted shared-workspace memberships keyed by ownerId_memberUid."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "User-owned workspace audit log entries."
+    },
+    "/publicStatusPages/{slug}": {
+      "schema": { "$ref": "#/entities/PublicStatusPage" },
+      "description": "Publicly readable status page metadata keyed by slug."
+    },
+    "/publicStatusPages/{slug}/monitors/{monitorId}": {
+      "schema": { "$ref": "#/entities/PublicMonitorSummary" },
+      "description": "Publicly readable sanitized monitor uptime bars."
+    },
+    "/publicStatusPages/{slug}/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/PublicIncidentSummary" },
+      "description": "Publicly readable sanitized incident banners."
+    },
+    "/publicStatusPages/{slug}/maintenances/{windowId}": {
+      "schema": { "$ref": "#/entities/PublicMaintenanceSummary" },
+      "description": "Publicly readable scheduled maintenance notices."
+    },
+    "/publicStatusPages/{slug}/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/StatusSubscriber" },
+      "description": "PII-isolated status page email subscribers (public create only, owner-only read/delete)."
+    }
+  }
+}

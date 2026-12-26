@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" fill="none">
+  <defs>
+    <pattern id="pw-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="pw-glow-blue" cx="38%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#07090D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pw-glow-green" cx="70%" cy="56%" r="42%">
+      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#07090D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pw-banner-pulse" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="55%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+    <linearGradient id="pw-wave-line" x1="80" y1="320" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#3B82F6" stop-opacity="0.18"/>
+      <stop offset="72%" stop-color="#22C55E" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="#07090D"/>
+  <rect width="1280" height="640" fill="url(#pw-grid)"/>
+  <rect width="1280" height="640" fill="url(#pw-glow-blue)"/>
+  <rect width="1280" height="640" fill="url(#pw-glow-green)"/>
+  <path d="M0 448H220L248 476L284 398L318 468L340 448H940L966 472L998 408L1028 464L1048 448H1280" stroke="url(#pw-wave-line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(592, 168)">
+    <rect width="96" height="96" rx="24" fill="#101622" stroke="#263349" stroke-width="2.5"/>
+    <path d="M16 49H30L37 62L48 29L58 58L65 49H80" stroke="url(#pw-banner-pulse)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="640" y="346" text-anchor="middle" fill="#F8FAFC" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="84" font-weight="800" letter-spacing="-2.6">PulseWatch</text>
+  <text x="640" y="400" text-anchor="middle" fill="#94A3B8" font-family="'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="26" font-weight="500" letter-spacing="0.2">Calm API Uptime &amp; Status Pages</text>
+  <rect x="44" y="44" width="1192" height="552" rx="24" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.5"/>
+</svg>
