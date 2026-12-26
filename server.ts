@@ -9,6 +9,7 @@ import net from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
+import rateLimit from 'express-rate-limit';
 import { initializeApp, getApps, getApp } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
 import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
@@ -184,36 +185,25 @@ const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction):
   }
 };
 
-// Lightweight sliding-window per-user / per-IP rate limiter with standard headers.
-const rateBuckets = new Map<string, number[]>();
-function createRateLimiter(bucketName: string, maxRequests: number, windowMs: number) {
-  return (req: AuthRequest, res: Response, next: NextFunction): void => {
-    const uid = req.user?.uid ?? getClientIp(req);
-    const key = `${bucketName}:${uid}`;
-    const now = Date.now();
-    const cutoff = now - windowMs;
-    const timestamps = (rateBuckets.get(key) ?? []).filter((t) => t > cutoff);
-    const resetSeconds = timestamps.length > 0
-      ? Math.max(1, Math.ceil((timestamps[0] + windowMs - now) / 1000))
-      : Math.max(1, Math.ceil(windowMs / 1000));
-
-    res.setHeader('RateLimit-Limit', String(maxRequests));
-    res.setHeader('RateLimit-Reset', String(resetSeconds));
-
-    if (timestamps.length >= maxRequests) {
-      res.setHeader('RateLimit-Remaining', '0');
-      sendRateLimited(req, res, resetSeconds, 'rate_limit.exceeded', `Bucket ${bucketName}`);
-      return;
-    }
-    timestamps.push(now);
-    rateBuckets.set(key, timestamps);
-    res.setHeader('RateLimit-Remaining', String(Math.max(0, maxRequests - timestamps.length)));
-    if (rateBuckets.size > 5000) {
-      for (const [k, list] of rateBuckets.entries()) {
-        if (list.every((t) => t <= cutoff)) rateBuckets.delete(k);
-      }
-    }
-    next();
+// Per-user / per-IP rate limiting built on express-rate-limit.
+// Options stay shared, while each route uses its own rateLimit() middleware.
+function buildRateLimitOptions(bucketName: string, maxRequests: number, windowMs: number) {
+  return {
+    windowMs,
+    limit: maxRequests,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req: Request) =>
+      `${bucketName}:${(req as AuthRequest).user?.uid ?? getClientIp(req)}`,
+    handler: (req: Request, res: Response) => {
+      sendRateLimited(
+        req,
+        res,
+        Math.max(1, Math.ceil(windowMs / 1000)),
+        'rate_limit.exceeded',
+        `Bucket ${bucketName}`,
+      );
+    },
   };
 }
 
@@ -2132,12 +2122,12 @@ async function startServer() {
     };
   };
 
-  const probeRateLimiter = createRateLimiter('probe', 60, 60_000);
-  const webhookRateLimiter = createRateLimiter('webhook', 20, 60_000);
-  const pushRateLimiter = createRateLimiter('push', 20, 60_000);
-  const schedulerRateLimiter = createRateLimiter('scheduler', 40, 60_000);
-  const badgeRateLimiter = createRateLimiter('badge', 120, 60_000);
-  const publicFeedRateLimiter = createRateLimiter('public-feed', 60, 60_000);
+  const probeRateLimiter = rateLimit(buildRateLimitOptions('probe', 60, 60_000));
+  const webhookRateLimiter = rateLimit(buildRateLimitOptions('webhook', 20, 60_000));
+  const pushRateLimiter = rateLimit(buildRateLimitOptions('push', 20, 60_000));
+  const schedulerRateLimiter = rateLimit(buildRateLimitOptions('scheduler', 40, 60_000));
+  const badgeRateLimiter = rateLimit(buildRateLimitOptions('badge', 120, 60_000));
+  const publicFeedRateLimiter = rateLimit(buildRateLimitOptions('public-feed', 60, 60_000));
 
   // Restore previously synced background worker schedules from local snapshot
   loadWorkerSnapshot();
@@ -2481,7 +2471,7 @@ async function startServer() {
   });
 
   // Live Heartbeat / Cron-Job Check-in Endpoint (unauthenticated, token-verified, rate-limited)
-  const heartbeatRateLimiter = createRateLimiter('heartbeat', 120, 60_000);
+  const heartbeatRateLimiter = rateLimit(buildRateLimitOptions('heartbeat', 120, 60_000));
   app.all('/api/heartbeat/:token', heartbeatRateLimiter, async (req: Request, res: Response) => {
     if (!checkAuthCooldown(req, res)) return;
     const rawToken = String(req.params.token ?? '').trim();
@@ -2591,7 +2581,7 @@ async function startServer() {
     apiState?: WorkerUserState;
     apiKeyId?: string;
   }
-  const apiV1RateLimiter = createRateLimiter('apiv1', 60, 60_000);
+  const apiV1RateLimiter = rateLimit(buildRateLimitOptions('apiv1', 60, 60_000));
   const requireApiKey = (req: ApiKeyRequest, res: Response, next: NextFunction): void => {
     if (!checkAuthCooldown(req, res)) return;
     const ip = getClientIp(req);
